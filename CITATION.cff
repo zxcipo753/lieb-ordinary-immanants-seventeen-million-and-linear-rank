@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this preprint or verification suite, please cite it as below."
 type: article
-title: "Permanental Dominance for Ordinary Immanants Beyond Order 16,810,000, Linear-Rank Regimes, and All-Order Split Hooks"
-version: "1.0.0"
+title: "Permanental Dominance for Ordinary Immanants of Order at Least 16,810,000, Linear-Rank Bounds, and Split Hooks"
+version: "1.1.0"
 date-released: "2026-12-11"
 authors:
   - family-names: "Wu"

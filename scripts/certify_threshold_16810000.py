@@ -7,7 +7,7 @@ for all n >= 16,810,000 (Q = 4100), combining:
   - Probability-shell Wishart character sieve (Ferrers core variance < 13/5 n^{3/2} and two-block
     bidiagonal operator norm <= 2.91 n^{1/4} + 2 sqrt(2(1 + log h)));
   - Direct S_k Cauchy-Schwarz large-support tail using trimmed order-volume skew bounds and
-    column-orthogonality bounds across 28 explicit rational bands.
+    column-orthogonality bounds across 29 explicit rational bands covering all J < k <= n for all u >= 1.
 
 Zero ast.Assert nodes; stdlib only (fractions.Fraction); byte-identical under `-I -B` and `-O`.
 """
@@ -213,7 +213,10 @@ def main():
     E_up = F(27183, 10000)
     ck(eup(1) < E_up, "e < 2.7183")
 
-    # Build exact rational partition of [0.0242, 1] into 29 explicit bands (28 Trimmed/Rect + 1 Col-Orth)
+    # Build exact 29-band partition covering ALL J < k <= n for EVERY u >= 1:
+    #   Band 0 (bridge, nonempty for u > 1): J = J0 u^{11} < k <= (121/5000) n, with k >= J0 u^{11} and k/n <= 121/5000.
+    #   Bands 1..27: a_e n < k <= b_e n on [121/5000, 1750/5000], with k >= a_e N u^{18} >= a_e N u^{11} and k/n <= b_e.
+    #   Band 28: (1750/5000) n < k <= n, using column orthogonality with n/k <= 20/7 and k >= (1750/5000) N u^{18}.
     edges = [
         F(121, 5000), F(126, 5000), F(131, 5000), F(137, 5000), F(144, 5000),
         F(151, 5000), F(159, 5000), F(168, 5000), F(178, 5000), F(189, 5000),
@@ -222,7 +225,11 @@ def main():
         F(500, 5000), F(580, 5000), F(680, 5000), F(800, 5000), F(950, 5000),
         F(1150, 5000), F(1400, 5000), F(1750, 5000), F(1, 1),
     ]
-    num_bands = len(edges) - 1  # 28 bands; each gets budget 1/(8 * num_bands) so sum <= 1/8!
+    bands = [(F(121, 5000), F(121, 5000), "bridge")] + [
+        (edges[i], edges[i + 1], "col_orth" if edges[i] >= F(1750, 5000) else "trim_rect")
+        for i in range(len(edges) - 1)
+    ]
+    num_bands = len(bands)  # 29 bands; each gets budget 1/(8 * num_bands) so sum <= 1/8!
     rho_grid = [F(101, 100), F(102, 100), F(103, 100), F(105, 100), F(107, 100), F(110, 100), F(115, 100), F(125, 100), F(145, 100)]
 
     # Check 1.5 / sqrt(J0) < 0.0024 => e^{1.5 / sqrt(k)} <= eup(24/10000) for all k >= J0
@@ -234,11 +241,10 @@ def main():
     ck((2 * E_up) ** 20 < C_orth**7, "(2e)^{20/7} < 128")
 
     min_band_margin = None
-    for idx in range(num_bands):
-        a_e, b_e = edges[idx], edges[idx + 1]
+    for idx, (a_e, b_e, kind) in enumerate(bands):
         k_lo_base = int(a_e * N)
         ck(F(k_lo_base, N) == a_e, f"exact k_lo at band {idx}")
-        if a_e >= F(1750, 5000):
+        if kind == "col_orth":
             B0 = E_up * C_orth / k_lo_base
         else:
             sq_b = sqrt_up(b_e)
@@ -259,17 +265,17 @@ def main():
             margin = k_lo_base * lo(rho_val) - max(F(0), E_quad - beta0 * D0) - hi(pref_up)
             if best_m is None or margin > best_m:
                 best_m = margin
-        ck(best_m is not None and best_m > 0, f"band {idx} [{float(a_e):.4f},{float(b_e):.4f}] failed: {float(best_m) if best_m is not None else None}")
+        ck(best_m is not None and best_m > 0, f"band {idx} ({kind}) [{float(a_e):.4f},{float(b_e):.4f}] failed: {float(best_m) if best_m is not None else None}")
         if min_band_margin is None or best_m < min_band_margin:
             min_band_margin = best_m
 
-    # Total budget: 1/2 (first shell) + 1/8 (bad shells) + 1/8 (28 large-k bands) = 3/4 <= 1!
+    # Total budget: 1/2 (first shell) + 1/8 (bad shells) + 1/8 (29 large-k bands) = 3/4 <= 1!
     ck(F(1, 2) + F(1, 8) + F(1, 8) <= 1, "total budget <= 1")
 
     print(f"CERTIFIED UNCONDITIONAL ORDINARY S_n THRESHOLD: N_1 = {N:,} (Q = {Q})")
     print(f"  Permanent budget: delta={delta}, K0={float(K0):.2f} (u=(n/N)^(1/18)), beta0={float(beta0):.6f}, D0={D0:,}")
     print(f"  Probability shells: J0={J0:,} ({J0/N:.4f}N), sl_first/beta0={float(sl_first/beta0):.4f}, finite_shells={shell_count}")
-    print(f"  Large-k direct S_k tail: {num_bands} bands (Trimmed/Rect + Col-Orth), min_band_margin={float(min_band_margin):.1f}")
+    print(f"  Large-k direct S_k tail: {num_bands} bands (1 Bridge + 27 Trimmed/Rect + 1 Col-Orth), min_band_margin={float(min_band_margin):.1f}")
     print("ALL 16,810,000 EXACT-RATIONAL CERTIFICATE CHECKS PASSED")
 
 

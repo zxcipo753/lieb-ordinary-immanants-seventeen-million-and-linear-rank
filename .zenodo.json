@@ -1,9 +1,9 @@
 {
-  "title": "Permanental Dominance for Ordinary Immanants Beyond Order 16,810,000, Linear-Rank Regimes, and All-Order Split Hooks",
+  "title": "Permanental Dominance for Ordinary Immanants of Order at Least 16,810,000, Linear-Rank Bounds, and Split Hooks",
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-11",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "language": "eng",
   "license": "cc-by-4.0",
   "creators": [
@@ -16,7 +16,7 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "We establish five quantitative and structural advances on Lieb's permanental dominance conjecture for complex Hermitian positive semidefinite matrices: (1) unconditional ordinary symmetric-group and non-split alternating-group permanental dominance for all orders n >= 16,810,000 (reducing the asymptotic threshold from 10^132 by more than 5.9 x 10^124x); (2) exact identification of the one-row PPT width barrier at C_* = 4.0752057... (first failing q = 4r at (246, 984)) and a product-state symmetric-marginal proof breaking past it to the uniform all-order width constant C = 4 (q >= 4r) and hereditary boundary closures including q >= ceil(5b/4); (3) all-order n >= 212 derangement bounds with C_der = 4 at c_eff = 1/16 and order-212 local closures (uniform |r_lambda| <= 1/80 on the 74 surviving cores, Frobenius ball 101/100, operator ball 1/4, rank <= 34, spectral tail <= 3/4, and single-swap obstructions); (4) all-order linear-rank dominance up to max(20, floor(sqrt(n)), floor(n/30)), rank-boundary rectangles, spectral tails r <= n/140, and linear rank up to 0.58n via an ellipsoidal sphere-Jensen / Ornstein-Uhlenbeck block Gaussian moment cap with zero quadratic Frobenius slope; and (5) zero-N_0 all-order permanental dominance for both split A_{2k+1}-constituents of every self-conjugate hook (k+1, 1^k), with the sharp n = 3 constant attained on a complex rank-2 circulant.",
+  "description": "We establish six quantitative and structural advances on Lieb's permanental dominance conjecture for complex Hermitian positive semidefinite matrices: (1) unconditional ordinary symmetric-group and non-split alternating-group permanental dominance for all orders n >= 16,810,000 via a two-scale 29-band large-support certificate and probability-shell Wishart character sieve (reducing the asymptotic threshold from 10^132 by more than 5.9 x 10^124x); (2) exact characterization of the one-row PPT width barrier at C_* = 4.0752057... (first failing q = 4r at (246, 984)) for normalized signed comparison operators, and a product-state symmetric-marginal proof breaking past it to the uniform all-order width constant C = 4 (q >= 4r) alongside hereditary boundary closures including q >= ceil(5b/4); (3) cutoff-free random m-coloring permanent lower bounds (log per(A) >= (17/256) sqrt(||R||_F) for ||R||_F >= 1/2) combined with all-order n >= 212 derangement bounds (C_der = 4 at c_eff = 1/16) to close ordinary and non-split alternating dominance throughout the entire Frobenius regime ||R||_F <= max(1/2, n^{1/3}/16) and operator ball |||R|||_op <= 1/100 for every n >= 212 and every partition; (4) order-212 local closures on the 74 surviving cores (uniform |r_lambda| <= 1/80, Frobenius ball 101/100, operator ball 1/4, rank <= 34, spectral tail <= 3/4, and single-swap obstructions); (5) all-order linear-rank dominance up to max(20, floor(sqrt(n)), floor(n/30)), rank-boundary rectangles, spectral tails r <= n/140, and linear rank up to 0.58n via an ellipsoidal sphere-Jensen / Ornstein-Uhlenbeck block Gaussian moment cap with zero quadratic Frobenius slope; and (6) zero-N_0 all-order permanental dominance for both split A_{2k+1}-constituents of every self-conjugate hook (k+1, 1^k), with the sharp n = 3 deficit constant K_3 = (1 - x_*) sqrt(4 x_* - 1) / (sqrt(3)(5 x_* - 1)) approx 0.36437 attained on a complex rank-2 circulant.",
   "keywords": [
     "Lieb's permanental dominance conjecture",
     "immanants",
@@ -28,7 +28,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/zxcipo753/lieb-ordinary-immanants-seventeen-million-and-linear-rank/releases/tag/v1.0.0",
+      "identifier": "https://github.com/zxcipo753/lieb-ordinary-immanants-seventeen-million-and-linear-rank/releases/tag/v1.1.0",
       "relation": "issupplementto",
       "scheme": "url"
     }
