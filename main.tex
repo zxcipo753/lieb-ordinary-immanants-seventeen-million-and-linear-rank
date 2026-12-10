@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  pdftitle={Permanental Dominance for Ordinary Immanants Beyond Order 16,810,000, Linear-Rank Regimes, and All-Order Split Hooks},
+  pdfauthor={Peiwei Wu and Qian Peng}
+}
+
+\emergencystretch=1.5em
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\SSch}{\mathbb{S}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Var}{\operatorname{Var}}
+
+\title{Permanental Dominance for Ordinary Immanants Beyond Order $16{,}810{,}000$, Linear-Rank Regimes, and All-Order Split Hooks}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an $n\times n$ complex Hermitian positive semidefinite matrix $A$ and a partition $\lambda\vdash n$, Lieb's permanental dominance conjecture asserts that the normalized ordinary immanant $I_\lambda(A)=(f^\lambda)^{-1}\sum_{\sigma\in S_n}\chi^\lambda(\sigma)\prod_{i=1}^n A_{i,\sigma(i)}$ satisfies $I_\lambda(A)\le\per(A)$. Recently, Kunisky established the first asymptotic threshold $n\ge 10^{132}$ for the ordinary conjecture via a bounded-box reduction to partitions of width at most $C_*\sqrt{n}$ ($C_*\approx 4.0752$) and height at most $\sqrt{n}$, together with small-order closure for $n\le 211$ and Durfee rank $\delta(\lambda)\le 13$.
+
+We establish five quantitative and structural advances toward closing the remaining gap:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{Ordinary dominance beyond $16{,}810{,}000$:} $I_\lambda(A)\le\per(A)$ holds unconditionally for every $n\ge 16{,}810{,}000$, every complex Hermitian positive semidefinite $A\in\CC^{n\times n}$ (singular or full-rank), and every $\lambda\vdash n$, and consequently for every non-split alternating-group character $\chi\in\widehat{A_n}$. This reduces the asymptotic threshold by a factor exceeding $5.9\times 10^{124}$.
+  \item \emph{Breaking the one-row PPT width barrier:} we prove that $C_*=4.0752057\dots$ is the exact obstruction threshold of the one-row partial-transpose algebra on even rectangles (first failing $q=4r$ at $r=246,q=984$), and break past it via a product-state symmetric-marginal inequality to obtain the uniform all-order width constant $C=4$ ($q\ge 4r$), alongside hereditary boundary closures including $q\ge \lceil 5b/4\rceil$.
+  \item \emph{All-$n\ge 212$ derangement bounds and order-$212$ local regimes:} Naruse rectangle domination and componentwise Stanley--F\'eray cancellation yield $\sum_{k=2}^n |T_k(R)|\le\exp(4\|R\|_F^2/\sqrt{n})-1$ for $\|R\|_F\le n^{1/3}/16$ and \emph{every} $n\ge 212$; at the first open order $n=212$, a pooled star-transposition bound gives $|r_\lambda(\sigma)|\le 1/80$ uniformly on $S_{212}\setminus\{e\}$, closing the enclosure for $\|R\|_F\le 101/100$, $\||R|\|_{\op}\le 1/4$, $\rank(A)\le 34$, and spectral tail $\sum_{j>34}\alpha_j\le 3/4$, while ruling out single $k=1$ and $k=q=2$ marked-swap exits.
+  \item \emph{All-order linear-rank regimes:} spherical Jensen and an ellipsoidal Ornstein--Uhlenbeck block Gaussian moment cap with zero quadratic Frobenius slope establish ordinary dominance whenever $\rank(A)\le \max(20,\lfloor\sqrt{n}\rfloor,\lfloor n/30\rfloor)$, for all rank-boundary rectangles $(q^R)$, for full-rank spectral tails $\sum_{j>r}\alpha_j\le n/8$ ($r\le n/140$), and up to linear rank $0.58n$ at explicit finite orders ($n/5$ for $n\ge 16{,}384$; $n/3$ for $n\ge 65{,}536$; $n/2$ for $n\ge 1{,}638{,}400$).
+  \item \emph{All-order split self-conjugate hooks:} for every $k\ge 1$ and every complex Hermitian positive semidefinite $A$ of order $2k+1$, both split $A_{2k+1}$-constituents of the self-conjugate hook $(k+1,1^k)$ satisfy permanental dominance, with an explicit sharp constant at $n=3$ attained on a complex rank-$2$ circulant.
+\end{enumerate}
+All numerical inequalities and finite structural certificates are verified in exact rational arithmetic by a self-contained standard-library Python suite.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $A=(A_{ij})_{i,j=1}^n\in\CC^{n\times n}$ be a complex Hermitian positive semidefinite (PSD) matrix. For a subgroup $H\le S_n$ and an irreducible complex character $\chi$ of $H$ of degree $f^\chi=\chi(e)$, the normalized generalized matrix function (immanant) is
+\[
+  d_\chi^H(A) \coloneqq \frac{1}{f^\chi}\sum_{\sigma\in H}\chi(\sigma)\prod_{i=1}^n A_{i,\sigma(i)}.
+\]
+When $H=S_n$ and $\chi=\chi^\lambda$ corresponds to a partition $\lambda\vdash n$ of degree $f^\lambda$, we write $I_\lambda(A)\coloneqq d_{\chi^\lambda}^{S_n}(A)$. Schur~\cite{Schur1918} proved $\det(A)\le d_\chi^H(A)$ for all $H$ and $\chi$, and Lieb~\cite{Lieb1966} conjectured the companion upper bound
+\begin{equation}\label{eq:lieb}
+  d_\chi^H(A)\le \per(A)
+\end{equation}
+for every PSD $A$, subgroup $H\le S_n$, and irreducible character $\chi\in\widehat{H}$.
+
+In the ordinary symmetric-group case $H=S_n$,~\eqref{eq:lieb} has been established for hooks~\cite{Heyfron1988}, partitions with at most two parts exceeding~$1$~\cite{JamesLiebeck1987}, small orders $n\le 13$~\cite{Pate1992,Pate1998,Pate1999} and $n\le 15$~\cite{Li2026}, low-rank or structured matrix classes~\cite{CheonWanless2005,Zhang2016,Wanless2022}, and column-heavy partitions as well as local cycle-sum balls around the identity~\cite{PengWu2026Lieb2}. In December 2026, Kunisky~\cite{Kunisky2026} achieved a breakthrough on the ordinary conjecture by combining pure peeling, partial-transpose height-drop inequalities, and F\'eray--\'Sniady/Naruse character bounds to prove: (i)~ordinary dominance for all $n\ge 10^{132}$, formalized completely inside the Lean~4 kernel alongside $\delta(\lambda)\le 7$ and $n\le 63$; and (ii)~ordinary dominance for Durfee rank $\delta(\lambda)\le 13$ (hence $n\le 195$) and all orders $n\le 211$ (including $(14^{14})$), combining Lean-verified soundness theorems with external C++/GMP exact rational archives for $8\le\delta\le 13$ and $196\le n\le 211$.
+
+The remaining gap for the ordinary conjecture is the finite window $212\le n < 10^{132}$, while for the alternating group $H=A_n$, non-split characters satisfy $d_\chi^{A_n}(A)=\tfrac{1}{2}(I_\lambda(A)+I_{\lambda'}(A))$ and follow immediately from ordinary dominance, leaving split self-conjugate characters $\lambda=\lambda'$ as the essential alternating obstruction. In this paper we sharply compress the ordinary gap from above, from below, across linear-rank families, and for all split self-conjugate hooks.
+
+\subsection{Statements of Main Theorems}
+
+Throughout, a partition $\lambda=(\lambda_1,\dots,\lambda_h)\vdash n$ has height $h=\ell(\lambda)=\lambda'_1$, width $w=\lambda_1$, conjugate $\lambda'$, and Durfee rank $\delta(\lambda)=\max\{i:\lambda_i\ge i\}$. A partition is a \emph{core} if $\ell(\lambda)=\delta(\lambda)$ and $\lambda_{\delta(\lambda)}\ge\delta(\lambda)$ (equivalently, it contains the $h\times h$ square $(h^h)$ and has exactly $h$ rows).
+
+\begin{theorem}[Ordinary and non-split alternating dominance for $n\ge 16{,}810{,}000$]\label{thm:main-threshold}
+For every integer $n\ge 16{,}810{,}000$, every complex Hermitian PSD matrix $A\in\CC^{n\times n}$ (singular or nonsingular), and every partition $\lambda\vdash n$,
+\[
+  I_\lambda(A)\le\per(A).
+\]
+Consequently, $d_\chi^{A_n}(A)\le\per(A)$ holds for every non-split irreducible character $\chi$ of $A_n$ at all orders $n\ge 16{,}810{,}000$.
+\end{theorem}
+
+The proof of Theorem~\ref{thm:main-threshold} depends only on pure peeling (recalled in Section~\ref{sec:prelim}) and Theorem~\ref{thm:width-four} below; it does \emph{not} use the finite certificates for $\delta(\lambda)\le 13$ or $n\le 211$. General unbalanced split alternating characters remain outside the scope of Theorem~\ref{thm:main-threshold}, because the ordinary cycle-type sieve does not control signed differences supported on split conjugacy classes.
+
+\begin{theorem}[Breaking the one-row PPT barrier to $C=4$ and hereditary boundary closures]\label{thm:width-four}
+Let $\mu=(q,\beta)\vdash n$ have height $h=r+1\ge 2$ with $b=\beta_1\le q$ and $q\ge r+1$. Define
+\[
+  U_i(q,b,r) \coloneqq \frac{r^{\overline{i}}\,(q+b-2)^{\underline{i}}}{q^{\underline{i}}\,(2q+r+b-2)^{\underline{i}}}, \qquad L \coloneqq 2\lfloor b/2\rfloor.
+\]
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \emph{(Exact one-row PPT barrier.)} On even-width rectangles $\beta=(q^r)$ ($2\le q$ even, $1\le r<q$), no operator in the one-row equivariant Pieri algebra on $\SSch_\beta V\otimes\Sym^q V$ passes the short-space partial-transpose positivity test on $\gamma=(q)$ unless $U_q(q,q,r)\le 1$. In particular, Kunisky's constant $C_*=4.0752057\dots$ is the exact asymptotic barrier of one-row PPT, and $q=4r$ fails one-row PPT for the first time at $(r,q)=(246,984)$ ($U_{984}(984,984,246)=1.011154\dots>1$).
+  \item \emph{(Uniform width constant $C=4$.)} Via a product-state symmetric-marginal bound, the first-row height drop $I_\mu(A)\le\sum_{\nu/\beta\text{ horiz.\ }q\text{-strip},\,\ell(\nu)\le r} w_\nu I_\nu(A)$ holds for every PSD $A\in\CC^{n\times n}$ whenever $q\ge 4r$ (for all $r\ge 1$). In particular, any minimal counterexample core at order $n$ satisfies $w=\lambda_1<4(h-1)<4\sqrt{n}$ and $h\le\sqrt{n}$, and $\delta(\lambda)=d$ with $n\ge 4d(d-1)$ implies $I_\lambda(A)\le\per(A)$.
+  \item \emph{(Hereditary boundary regions.)} For every $n\ge 1$, every PSD $A\in\CC^{n\times n}$, and every $\lambda\vdash n$ with $d=\delta(\lambda)\ge 2$, $Q=\lambda_1+\lambda'_1-d$, $B=\lambda_2+\lambda'_2-d$, and $r=d-1$, either $Q\ge 4r$ or $U_{2\lfloor B/2\rfloor}(Q,B,r)\le 1$ (in particular $Q\ge\lceil 5B/4\rceil$) implies both $I_\lambda(A)\le\per(A)$ and $I_{\lambda'}(A)\le\per(A)$, hence also non-split alternating dominance $\tfrac{1}{2}(I_\lambda(A)+I_{\lambda'}(A))\le\per(A)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All-$n\ge 212$ derangement bounds and order-$212$ local regimes]\label{thm:derangement-212}
+Let $A=I+R$ be a complex Hermitian PSD correlation matrix of order $n\ge 212$, write $u=\|R\|_F$, and let $I_\lambda(I+R)=1+\sum_{k=2}^n T_k(R)$ be the expansion by permutation support size.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \emph{(All-$n\ge 212$ derangement theorem.)} For every $n\ge 212$ and every $\lambda\vdash n$ with $w\le 4\sqrt{n}$ and $h\le\sqrt{n}$,
+  \[
+    \sum_{k=2}^n |T_k(R)| \le \exp\!\left(C_{\mathrm{der}}\frac{u^2}{\sqrt{n}}\right)-1 \qquad \bigl(u\le c_{\mathrm{eff}}\,n^{1/3}\bigr)
+  \]
+  holds with $(C_{\mathrm{der}},c_{\mathrm{eff}})=(4,1/16)$ and $(31/10,1/20)$ (and with $(17/4,1/16)$ on the relaxed box $w\le (1019/250)\sqrt{n}$), with no asymptotic threshold $N_0$. Moreover, $I_\lambda(I+R)\le\per(I+R)$ holds unconditionally for all $n\ge 212$ whenever $u\le 1/2$ or $\||R|\|_{\op}\le 1/100$.
+  \item \emph{(Order-$212$ surviving cores and widened regimes.)} Combining $\delta(\lambda)\le 13$ with Theorem~\ref{thm:width-four}(c) leaves exactly $74$ surviving cores at $n=212$, all lying in the $184$-shape enclosure $\mathcal{E}=\{(14^{14})+\eta:|\eta|=16,\ell(\eta)\le 14,\eta_1\le 8\}$ with $\max\lambda_1=22$, $\min\log_{10} f^\lambda=168.0764\dots$ at $p_0=(16,16,15^{12})$, and $\max |r_\lambda((12))|=136/11183\approx 0.012161$. Across all $\lambda\in\mathcal{E}$ and all $\sigma\in S_{212}\setminus\{e\}$, a pooled star-transposition bound gives $|r_\lambda(\sigma)|\le 1/80$ uniformly, and $I_\lambda(A)\le\per(A)$ holds unconditionally on $\mathcal{E}$ whenever any of
+  \[
+    \|R\|_F \le \frac{101}{100},\qquad \||R|\|_{\op}\le\frac{1}{4},\qquad \rank(A)\le 34,\qquad \sum_{j>34}\alpha_j(A)\le\frac{3}{4}
+  \]
+  is satisfied (where $\alpha_1\ge\dots\ge\alpha_{212}\ge 0$ are the eigenvalues of $A$).
+  \item \emph{(Single-swap obstructions.)} No $\lambda\in\mathcal{E}$ admits a single $k=1$ or $k=q=2$ horizontal or vertical marked-swap weak exit; moreover, the square $(14^{14})$ admits no single $k\le 2$ swap exit across all strip sizes $q$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[All-order linear-rank dominance and ellipsoidal Ornstein--Uhlenbeck cap]\label{thm:linear-rank}
+Let $A\in\CC^{n\times n}$ be a complex Hermitian PSD matrix with eigenvalues $\alpha_1\ge\dots\ge\alpha_n\ge 0$ in correlation normalization ($\sum_j\alpha_j=n$).
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \emph{(Global linear-rank and spectral-tail regimes.)} Using pure peeling and Theorem~\ref{thm:width-four}(b) alone, $I_\lambda(A)\le\per(A)$ holds for every $n\ge 1$ and every $\lambda\vdash n$ whenever $\rank(A)\le n/30$, or whenever $\sum_{j>r}\alpha_j\le n/8$ for some $1\le r\le n/140$ (allowing full rank without eigenvector incoherence). Granting Kunisky's base $\delta(\lambda)\le 13$, dominance also holds for all $n\ge 1$ whenever $\rank(A)\le\max(20,\lfloor\sqrt{n}\rfloor)$, and for every rank-boundary rectangle $\lambda=(q^R)$ with $\rank(A)\le R$.
+  \item \emph{(Ellipsoidal sphere-Jensen and Ornstein--Uhlenbeck cap.)} For every PSD matrix $B\in\CC^{n\times n}$ (not necessarily unit-diagonal), every $\lambda\vdash n$, and every integer $p\ge 2$ with $p-1\ge e\|B\|_{\op}$,
+  \[
+    \log I_\lambda(B)\le \tr(B)-n+G_p(\lambda),\qquad G_p(\lambda)\coloneqq\sum_{j=1}^w\sum_{a=1}^{p-1}\!\left(1-\frac{a}{p}\right)\log\!\left(1+\frac{\lambda'_j}{a}\right).
+  \]
+  Pairing this cap with an ellipsoidal change of measure in spherical Jensen yields $I_\lambda(A)/\per(A)\le\exp(G_p(\lambda)-L(n,r))$ for every $r\ge\rank(A)$ and $p-1\ge e(1+n/r)$ ($L(n,r)=\log r^{\overline{n}}-nH_{r-1}$). Using only pure peeling and Theorem~\ref{thm:width-four}(b), ordinary dominance holds unconditionally for all $\lambda\vdash n$ whenever $\rank(A)\le\alpha n$ at the explicit thresholds in Table~\ref{tab:rank-table}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Explicit unconditional linear-rank dominance thresholds from Theorem~\ref{thm:linear-rank}(b) (using only pure peeling and Theorem~\ref{thm:width-four}(b)).}\label{tab:rank-table}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Rank fraction $\alpha$ & $1/5$ & $1/3$ & $1/2$ & $11/20$ & $29/50$ \\
+\midrule
+Sufficient order $n\ge$ & $16{,}384$ & $65{,}536$ & $1{,}638{,}400$ & $9{,}998{,}244$ & $400{,}000{,}000$ \\
+OU parameter $p$ & $18$ & $12$ & $10$ & $9$ & $9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Zero-$N_0$ all-order split self-conjugate hook dominance]\label{thm:split-hooks}
+For every integer $k\ge 1$, every complex Hermitian PSD matrix $A\in\CC^{(2k+1)\times(2k+1)}$ (singular or nonsingular), and both split irreducible $A_{2k+1}$-constituents $\lambda^\pm$ of the self-conjugate hook $\lambda=(k+1,1^k)$,
+\[
+  d_{\lambda^\pm}^{A_{2k+1}}(A) \le \per(A).
+\]
+More precisely, define $\Delta_\lambda(A)\coloneqq\tfrac{1}{2}(d_{\lambda^+}^{A_{2k+1}}(A)-d_{\lambda^-}^{A_{2k+1}}(A))$ and the subset average $D_k(A)\coloneqq\EE_{|L|=k}[\det A[L]\per A[L^c]]$. Then $D_k(A)\ge I_{(k+1,1^k)}(A)$, and for every $k\ge 2$,
+\[
+  |\Delta_\lambda(A)|\le \left(\frac{(2k+1)(1+1/k)^k}{4(k+1)(\lfloor k/2\rfloor+1)}\right)^{1/2}\!\bigl(\per(A)-D_k(A)\bigr) < \frac{\sqrt{3}}{2}\bigl(\per(A)-D_k(A)\bigr).
+\]
+At $k=1$ ($n=3$), the sharp deficit ratio $\sup_{A\succeq 0,\,A\ne\diag}|\Delta_{(2,1)}(A)|/(\per(A)-I_{(2,1)}(A))$ equals
+\[
+  K_3 = \frac{(1-x_*)\sqrt{4x_*-1}}{\sqrt{3}(5x_*-1)} \approx 0.44019 < 1, \qquad x_* = \frac{\sqrt{6}-1}{5},
+\]
+attained on a complex rank-$2$ circulant correlation matrix.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Exact dependency ledger across main results (zero unproved permanent inequalities).}\label{tab:deps}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} @{}}
+\toprule
+Result & External inputs used & Independent of $\delta\le 13$, $n\le 211$? \\
+\midrule
+Theorem~\ref{thm:main-threshold} ($n\ge 16{,}810{,}000$) & Pure peeling + mixed spectrum~\cite{Kunisky2026} & Yes (100\% independent) \\
+Theorem~\ref{thm:width-four} ($C=4$, $q\ge\lceil 5b/4\rceil$) & Pure peeling + mixed spectrum~\cite{Kunisky2026} & Yes (100\% independent) \\
+Theorem~\ref{thm:derangement-212}(a) ($C_{\mathrm{der}}=4$, $n\ge 212$) & Naruse formula~\cite{Naruse2014}; Theorem~\ref{thm:width-four} & Yes (100\% independent) \\
+Theorem~\ref{thm:derangement-212}(b),(c) ($n=212$) & Standalone on $\mathcal{E}$; $\delta\le 13$ for all $\lambda\vdash 212$ & Standalone on $\mathcal{E}$ \\
+Theorem~\ref{thm:linear-rank}(a) ($n/30$, tail $n/140$) & Pure peeling + Theorem~\ref{thm:width-four}(b) & Yes (100\% independent) \\
+Theorem~\ref{thm:linear-rank}(a) ($\rank\le 20,\sqrt{n}$, rect.) & Pure peeling + Theorem~\ref{thm:width-four}(b) + $\delta\le 13$ & Uses $\delta\le 13$ base \\
+Theorem~\ref{thm:linear-rank}(b) (OU cap, $0.58n$) & Pure peeling + Theorem~\ref{thm:width-four}(b) & Yes (100\% independent) \\
+Theorem~\ref{thm:split-hooks} (split hooks) & Hook ordering $I_{k-1}\ge I_k$~\cite{Heyfron1988,Kunisky2026} & Yes (100\% independent) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries, Positivity, and the Core Reduction}\label{sec:prelim}
+
+If a PSD matrix $A\in\CC^{n\times n}$ has a zero diagonal entry $A_{ii}=0$, then by $2\times 2$ principal minor nonnegativity its $i$-th row and column vanish, so every permutation monomial vanishes and~\eqref{eq:lieb} holds trivially. Otherwise, positive diagonal congruence $A\mapsto \diag(A_{ii}^{-1/2})A\diag(A_{ii}^{-1/2})$ multiplies every permutation monomial by $\prod_i A_{ii}^{-1}>0$ and preserves rank and PSD order. We therefore normalize to \emph{correlation matrices} ($A_{ii}=1$) unless explicitly stated otherwise, and write $A=(v_i^*v_j)_{i,j=1}^n$ with unit Gram vectors $v_i\in\CC^r$ ($r=\rank(A)$), using inner products conjugate-linear in the first argument.
+
+\paragraph{Positivity, Loewner monotonicity, and Bargmann--Fock norm.}
+Compressing $A^{\otimes n}$ to the orthonormal vectors $\{e_{\sigma(1)}\otimes\cdots\otimes e_{\sigma(n)}:\sigma\in H\}$ and tracing against the orthogonal character projector $P_\chi=(f^\chi/|H|)\sum_{\tau\in H}\chi(\tau^{-1})\tau$ divided by $\tr(P_\chi)=(f^\chi)^2$ yields $d_\chi^H(A)\ge 0$. By telescoping $(B^{\otimes n}-A^{\otimes n})=\sum_{j=1}^n B^{\otimes(j-1)}\otimes(B-A)\otimes A^{\otimes(n-j)}$, every normalized immanant $d_\chi^H$ is monotone in Loewner order on the PSD cone. For $H=S_n$ and the central isotypic projector $P_\lambda$ on $(\CC^n)^{\otimes n}$,
+\begin{equation}\label{eq:proj-cap}
+  \langle P_\lambda(v_1\otimes\cdots\otimes v_n),\,P_\lambda(v_1\otimes\cdots\otimes v_n)\rangle = \frac{(f^\lambda)^2}{n!}I_\lambda(A) \implies I_\lambda(A)\le\frac{n!}{(f^\lambda)^2}\prod_{i=1}^n A_{ii}.
+\end{equation}
+On holomorphic polynomials in variables $z_1,\dots,z_r$, give monomials $z^\nu$ the Bargmann--Fock inner product in which distinct monomials are orthogonal with $\|z^\nu\|^2=\nu!$ (equivalently, $L^2$ under independent standard circular complex Gaussians). The adjoint of multiplication $M_{z_j}$ is $\partial_{z_j}$. For $P_S(z)=\prod_{i\in S}v_i^*z$, pairing gives $\|P_S\|^2=\per(A[S])$, where $A[S]=(A_{ij})_{i,j\in S}$. For any homogeneous polynomial $P$, the product rule gives $M_P^*M_P=\sum_\nu M_{\partial^\nu P}M_{\partial^\nu P}^*/\nu!\succeq \|P\|^2 I$, yielding $\|PQ\|^2\ge \|P\|^2\|Q\|^2$ and hence Lieb's block supermultiplicativity $\per(A)\ge \per(A[S])\per(A[S^c])$ and $\per(A[S])\ge 1$ on correlation matrices. Replacing $v_i$ by $\sqrt{t_i}\,v_i+\sqrt{1-t_i}\,e_i$ with orthonormal private vectors $e_i$ perpendicular to the public space ($0\le t_i\le 1$) produces a \emph{private damping} whose permanent is a convex combination of principal permanents $\per(A[S])$, hence at most $\per(A)$.
+
+\paragraph{Pure peeling and simultaneous partial-transpose mixed spectrum.}
+We invoke two foundational structural inputs proved and formally verified in Lean~4 by Kunisky~\cite[Theorems~2.2--2.3 and Proposition~2.5]{Kunisky2026}:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{Pure peeling:} for any fixed $n$ and fixed PSD $A\in\CC^{n\times n}$, if $\lambda\vdash n$ is not a core (so $\ell(\lambda)>\delta(\lambda)$ or $\lambda_{\delta(\lambda)}<\delta(\lambda)$), then $I_\lambda(A)$ is bounded above by a convex combination of $I_\nu(A)$ over partitions $\nu\vdash n$ (at the \emph{same} order $n$ and matrix $A$) with strictly smaller Durfee rank or closer to a core; iterating reduces $\max_{\lambda\vdash n} I_\lambda(A)$ to cores of the same order $n$ on the same matrix $A$.
+  \item \emph{Mixed partial-transpose spectrum:} for $\mu=(q,\beta)$ with $\ell(\beta)=r<q$ and active short-span dimension $q$, on each restricted long type $\gamma\subseteq(\beta_1^r)$ the compressed Pieri operator $F_z=\sum_{k\ge 0}\binom{t}{k}\frac{q^{\underline{k}}}{z^{\overline{k}}}E_k$ ($t=|\gamma|$, $E_k$ the averaged $k$-swap) has partial transpose $F_z^\Gamma$ diagonal on the irreducible mixed summands of $\overline{\SSch_\gamma(\CC^q)}\otimes\Sym^q(\CC^q)$ indexed by legal horizontal removals $Z\subseteq\gamma$ ($|Z|\le q$), with eigenvalue
+  \begin{equation}\label{eq:mixed-eval}
+    \Lambda_Z(z) = \frac{\prod_{x\in Z}(z+2q-1+c(x))}{z^{\overline{|Z|}}}, \qquad c(i,j)=j-i.
+  \end{equation}
+  At $z=-q$, the untransposed compression $E G_{-q} E$ is supported solely on $\mu=(q,\beta)$, while at $z=r$, $E G_r E$ is a probability mixture of normalized immanants over horizontal $q$-additions $\nu/\beta$ of height at most $r$. Hence showing $\langle \bar{u}\otimes v_{\mathrm{sh}}, (F_r-F_{-q})^\Gamma(\bar{u}\otimes v_{\mathrm{sh}})\rangle\ge 0$ for every $u\in\SSch_\gamma(\CC^q)$ and symmetrized product $v_{\mathrm{sh}}=v_1\odot\cdots\odot v_q$ yields the first-row height drop $I_\mu(A)\le\sum_{\ell(\nu)\le r} w_\nu I_\nu(A)$.
+\end{enumerate}
+
+\section{Breaking the One-Row PPT Barrier: Proof of \texorpdfstring{Theorem~\ref{thm:width-four}}{Theorem 1.2}}\label{sec:width-four}
+
+\paragraph{Motivation.}
+Why does the raw partial-transpose test $\Lambda_Z(r)-\Lambda_Z(-q)\ge 0$ stall at $C_*=4.0752057\dots$? On an even-width rectangle $\beta=(q^r)$, the single full-row removal $Z=(q)$ from $\gamma=(q)$ has ratio $|\Lambda_Z(-q)|/\Lambda_Z(r)=U_q(q,q,r)$, which exceeds $1$ once $q/r<C_*$ for sufficiently large $r$. Moreover, any operator in the one-row equivariant Pieri algebra produces a linear combination of the same sector eigenvalues whose negative peak at $Z=(q)$ cannot be cancelled under general entangled states. However, the actual input in Lieb's problem is a \emph{product} state $\bar{u}\otimes(v_1\odot\cdots\odot v_q)$ whose short $l$-slot marginal has Schmidt rank at most $\binom{q}{l}$. This product-state marginal bound pays for all failing high-weight sectors simultaneously out of half of the $l$-swap term in $F_r$, breaking cleanly past $C_*$ to $C=4$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:width-four}(a)]
+Let $\beta=(q^r)$ with $q\ge 2$ even and $1\le r<q$, and consider the one-row equivariant algebra on $\SSch_\beta V\otimes\Sym^q V$ restricted to the short-span type $\gamma=(q)$. Every equivariant operator preserving the target $\mu=(q,\beta)$ and nonnegative on all height-$\le r$ horizontal $q$-additions is a nonnegative combination of the endpoint differences $P_\nu - \pi_\nu P_\mu/\pi_\mu$ ($\ell(\nu)\le r$). On $\gamma=(q)$, the mixed sectors are indexed by removal sizes $j\in\{0,1,\dots,q\}$. Evaluating $F_z^\Gamma$ at the pole $z=r$ versus $z=-q$ via~\eqref{eq:mixed-eval}, for $q$ even the ratio on sector $j$ is $a_j = (r+2q-1)^{\overline{j}}(1-q)^{\underline{q-j}} / [r^{\overline{j}} q^{\underline{q-j}}]$, which satisfies $a_0/a_q = U_q(q,q,r)$ and $a_j < a_0$ for $1\le j\le q$ whenever $U_q(q,q,r)>1$. Any operator in the one-row Pieri algebra that vanishes on the $j=0$ sector and has nonpositive target weight must therefore have a negative eigenvalue on the $j=q$ sector whenever $U_q(q,q,r)>1$. Direct exact-rational evaluation (\texttt{verify\_width\_four\_\allowbreak and\_derangement\_212.py}) confirms that $U_{4r}(4r,4r,r)\le 1$ for $1\le r\le 245$ and $U_{984}(984,984,246)=1.011154\dots>1$.
+\end{proof}
+
+\begin{lemma}[Product-state symmetric-marginal price]\label{lem:product-price}
+Let $\gamma\vdash t$ with $b=\gamma_1$ and $\tau=(\gamma_2,\gamma_3,\dots)$. Put $B_k=\binom{t}{k}E_k$,
+\[
+  W_k \coloneqq \binom{t}{k}\sum_{\substack{\alpha\subseteq\gamma\\ \gamma/\alpha\text{ horiz.},\,|\gamma/\alpha|=k}}\frac{f^\alpha}{f^\gamma},
+  \qquad U \coloneqq W_b = \prod_{j=1}^b\left(1+\frac{\gamma'_j-1}{b-j+1}\right).
+\]
+Then for every long input of type $\gamma$, every symmetrized product $w=v_1\odot\cdots\odot v_q$, and every $0\le l\le k\le b$,
+\begin{equation}\label{eq:product-price}
+  \langle B_k\rangle \le \frac{\binom{q}{l}}{\binom{k}{l}}\,W_k\,\langle B_l\rangle, \qquad W_k \le \binom{b}{k}U.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Splitting the symmetrization of $w=v_1\odot\cdots\odot v_q$ according to the $l$ factors placed in the first $l$ slots exhibits a Schmidt decomposition $w=\sum_{a=1}^s\sqrt{p_a}\,e_a\otimes h_a$ across $l\mid(q-l)$ with Schmidt rank $s\le\binom{q}{l}$. By Cauchy--Schwarz, the pure state $|w\rangle\langle w|$ satisfies
+\[
+  |w\rangle\langle w| \preceq s\sum_{a=1}^s p_a\,|e_a\rangle\langle e_a|\otimes |h_a\rangle\langle h_a|.
+\]
+\emph{Tracing out $q-k$ slots from the second tensor factor first}, each partial trace $\tr_{q-k}(|h_a\rangle\langle h_a|)$ is a trace-one density matrix bounded above by $I$, so the reduced density matrices satisfy $\rho_k^w\preceq \binom{q}{l}(\rho_l^w\otimes I)$ with no ambient dimension factor.
+
+On the long isotype $\mathcal{M}_\gamma\otimes[\gamma]$, the $S_t$-averaged test $B_l$ acts as $T_l\otimes I_{[\gamma]}$. Twirling the long state over $S_t$ yields $\sigma\otimes(I_{[\gamma]}/f^\gamma)$ without changing any averaged swap expectation. Projecting onto the symmetrizer $I\otimes P$ on a fixed $k$-set of long slots has probability $\tr(P)/f^\gamma = W_k/\binom{t}{k}$ (by horizontal Pieri) and leaves the $k$-overlap tested against the symmetric state $\rho_k^w$ unchanged. Conditional on success (the zero-probability case gives $\langle B_k\rangle=0$), the post-projected state is $\sigma\otimes(P/\tr P)$, whose averaged $l$-test still equals $\tr(\sigma T_l)=\langle B_l\rangle$. Retaining only the $\binom{k}{l}$ subsets of size $l$ inside the marked $k$-set lower bounds $\langle B_l\rangle$ by $\binom{k}{l}$ times their common $l$-marginal overlap. Combining with $\rho_k^w\preceq\binom{q}{l}(\rho_l^w\otimes I)$ and multiplying by $W_k$ gives the first inequality in~\eqref{eq:product-price}.
+
+For the second inequality, interlacing $\gamma_j\ge\alpha_j\ge\gamma_{j+1}$ forces $\alpha/\tau$ to be a horizontal strip of size $b-k$, so $\sum_\alpha f^\alpha\le\binom{t-k}{b-k}f^\tau$ by induction from $[\tau]\boxtimes\mathrm{triv}_{b-k}$, with equality at $k=b$. Dividing by $f^\gamma$ and applying the first-row hook-length ratio gives $W_k\le\binom{b}{k}W_b=\binom{b}{k}U$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:width-four}(b)]
+Evaluating~\eqref{eq:mixed-eval} at the last pole $z=1-i$ after clearing $z^{\overline{i}}$ shows that $B_i^\Gamma\succeq 0$ has eigenvalue $B_i^\Gamma(Z)=\prod_{x\in Z}(2q-i+c(x))/q^{\underline{i}}\ge |\Lambda_Z(-q)|$ on every sector $Z$ of size $i>0$. Reserve half of $F_r-1$ (note $F_r-1$ contains no $B_0$ term). Call a size $i\ge 1$ \emph{bad} for $\gamma$ if some even sector $Z$ of size $i$ has $L_Z=\Lambda_Z(r)/|\Lambda_Z(-q)|<2$. Paying one copy of $B_i^\Gamma$ per bad size covers all bad sectors simultaneously; by Lemma~\ref{lem:product-price}, for any integer $1\le l\le\min i_{\mathrm{bad}}$, it suffices that
+\begin{equation}\label{eq:sector-budget}
+  \frac{1}{2}\frac{q^{\underline{l}}}{r^{\overline{l}}} \ge \sum_{i\text{ bad}}\frac{\binom{q}{l}}{\binom{i}{l}}\binom{b}{i}U.
+\end{equation}
+Raising $r$ to $q/4$ decreases $L_Z$. Writing $h_j=\gamma'_j$ and comparing removed bottom boxes $J$ against the rightmost $i$ boxes of $(q)$ yields
+\[
+  \log L_Z \ge \log L_i^0 + \frac{5}{26q}\sum_{j\in J}(h_j-1),
+  \qquad \log L_i^0 \ge q\int_0^{i/q}\log\!\left(\frac{(1-x)(13/4-x)}{(1/4+x)(2-x)}\right)dx \eqqcolon qG(i/q).
+\]
+For $4\le q<400$, direct rational verification (\texttt{verify\_width\_four\_and\_low\_rank.py}) and the left Riemann sum gain $H_q/2$ show $L_i^0\ge 1$, so raw positivity suffices. For $q\ge 400$, concavity of $G$ together with $G(1/q)>(\log 2)/q$, $G(499/500)>0.007$, and $G(1)>-0.006$ forces every bad size to satisfy $i>(499/500)q$ and bounds the mean column excess $\bar{H}=b^{-1}\sum_{j=1}^b(h_j-1)<0.042q$. By tangent-line convexity of $\log(1+u/m)$ (slopes increasing in $j$ while $h_j$ decreases), $\log U\le\sum_{m=1}^b\log(1+\bar{H}/m)<0.18q$. Choosing $l=\lfloor q/3\rfloor\ge 1$, the remaining factors satisfy $\log\binom{b}{i}<0.015q$, $\log(\binom{q}{l}/\binom{i}{l})<0.001q$, and $\log q<0.016q$, so the right-hand side of~\eqref{eq:sector-budget} is at most $e^{0.212q}$, whereas $\frac{1}{2}q^{\underline{l}}/r^{\overline{l}}>\frac{1}{2}e^{0.23q}>e^{0.212q}$. Thus the height drop holds for all $q\ge 4r$, and induction on Durfee rank yields $n\ge 4d(d-1)\implies I_\lambda(A)\le\per(A)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:width-four}(c)]
+For any partition $\mu=(q,\beta)$ with $b=\beta_1$ and $r=\ell(\beta)\ge 1$, the ratio $U_{i+1}/U_i=\frac{r+i}{2q+r+b-2-i}(1+\frac{b-2}{q-i})$ is increasing in $i<b$, so $U_L(q,b,r)\le 1$ ($L=2\lfloor b/2\rfloor$) ensures $|\Lambda_Z(-q)|\le\Lambda_Z(r)$ on every even sector $Z$ of every restricted type $\gamma\subseteq(b^r)$. Every positive-weight output $\nu$ of the height drop satisfies $\ell(\nu)\le r$, $\nu_1\ge q$, and $\nu_2\le b$ (by horizontal-strip interlacing). Since $U_i(q,b,r)$ is monotonically nonincreasing in $q$ and nondecreasing in $r$ and $b$, both conditions $q\ge 4r$ and $U_{2\lfloor b/2\rfloor}(q,b,r)\le 1$ are hereditary under the exit and terminate at a single row $\per(A)$. Passing from $\lambda$ to its Durfee core $(Q,B,\dots)$ via pure peeling and noting $I_{\lambda'}(A)$ shares the same core parameters $(Q,B,r)$ gives dominance for both $\lambda$ and $\lambda'$. For $r\le b$ and $\theta=q/b>1$, bounding $U_b$ by the increasing integrand $g_\theta(x)=\frac{1+x}{2\theta+2-x}(1+\frac{1}{\theta-x})$ yields $\log U_b\le bJ(\theta)$, and exact rational arithmetic (\texttt{verify\_split\_hooks\_and\_stretch.py}) certifies $\exp(4J(5/4))=2^{12}7^{14}/(9^9 5^{10})<1$, proving the sufficient criterion $q\ge\lceil 5b/4\rceil$.
+\end{proof}
+
+\section{Ordinary Dominance Beyond \texorpdfstring{$16{,}810{,}000$}{16,810,000}: Proof of \texorpdfstring{Theorem~\ref{thm:main-threshold}}{Theorem 1.1}}\label{sec:threshold}
+
+\paragraph{Motivation.}
+By pure peeling and Theorem~\ref{thm:width-four}(b), any counterexample to Theorem~\ref{thm:main-threshold} at order $n\ge N_1\coloneqq 16{,}810{,}000$ ($Q\coloneqq 4100$, $N_1=Q^2$) occurs at a core $\lambda\vdash n$ with $h\le\sqrt{n}$ and $h\le\lambda_i\le w\le 4h\le 4\sqrt{n}$. To reach $16{,}810{,}000$, four bottlenecks of previous asymptotic arguments must be overcome simultaneously: (i) dual selective scaling previously lost a factor $9(1+\log n)$ by choosing the heavy subset before sampling the Gaussian; selecting the subset \emph{after} observing the Gaussian and integrating against an optimal kernel lowers the scaling parameter to $K\approx 1.272(\log n+3.271)$ while hereditary linear deletion boosts the bulk permanent exponent from $1/(12K)$ to $3/(25K)$; (ii) exact backwards unitary induction on the Schur flag average halves both the baseline and quadratic slope of the immanant cap; (iii) summing the Ferrers-masked Wishart cycle series inside probability shells with shell-specific radii $r\le 1$ avoids high-moment blowup; and (iv) combining trimmed order-volume skew bounds with column orthogonality in a direct $S_k$ Cauchy--Schwarz estimate eliminates partition-count exponentials on large supports.
+
+Set $u\coloneqq (n/N_1)^{1/18}\ge 1$, so $n=N_1 u^{18}$ and $\sqrt{n}=Qu^9$. Define
+\[
+  \delta\coloneqq\frac{3}{25},\qquad K_0\coloneqq\frac{254}{10},\qquad K\coloneqq K_0 u,\qquad \beta_0\coloneqq\frac{\delta}{K_0}=\frac{3}{635},\qquad \beta\coloneqq\frac{\delta}{K}=\frac{\beta_0}{u},
+\]
+and $D_0\coloneqq 5{,}240{,}000$, $J_0\coloneqq 406{,}802=(121/5000)N_1$, $J\coloneqq J_0 u^{11}$.
+
+\subsection{Hereditary Linear Deletion Bulk Bound}
+
+\begin{lemma}[Hereditary linear deletion]\label{lem:linear-deletion}
+Let $M\in\CC^{n\times n}$ be a correlation matrix with off-diagonal row energies $\sum_{j\ne i}|M_{ij}|^2\le K$ for all $i$. Choose $t\in(0,1)$ satisfying $t^2 K = a \coloneqq 1-t$, and suppose $2a\ge e^{4\delta}$. Then for every subset $V\subseteq[n]$,
+\begin{equation}\label{eq:bulk-bound}
+  \log\per(M[V]) \ge \frac{\delta}{K}F_V^2, \qquad F_V^2\coloneqq\sum_{i\ne j\in V}|M_{ij}|^2.
+\end{equation}
+In particular,~\eqref{eq:bulk-bound} holds with $\delta=3/25$ for all $K\ge 22$ (hence for all $K=K_0 u\ge 25.4$).
+\end{lemma}
+
+\begin{proof}
+Set $B=aI+tM$ and $p_W=\per(B[W])$. Since $B$ is a private damping of $M$, $p_V\le\per(M[V])$. Realize the Gram linear forms of $B$ as $L_j=\sqrt{a}\,z_j+\sqrt{t}\,L_j^M(y)$ using orthonormal private variables $z_j$ and public variables $y$, and let $Q_W=\prod_{j\in W}L_j$. For $i\notin W$, commuting $M_{L_i}^*$ past $M_{L_i}$ on the full Bargmann--Fock space gives
+\[
+  p_{W\cup\{i\}} = p_W + t^2\Bigl\|\sum_{j\in W} c_j Q_{W\setminus\{j\}}\Bigr\|^2, \qquad |c_j|=|M_{ij}|.
+\]
+Restrict now to the subspace multi-affine in the private variables, namely public polynomials tensored with $\bigotimes_{j\in W}\operatorname{span}\{1,z_j\}$ (degree at most $1$ \emph{in each private variable}). Let $D_j$ be the lowering operator sending $z_j\mapsto 1$ and $1\mapsto 0$ on factor $j$, with adjoint $D_j^*$ on this tensor space. Then $D_j Q_W=\sqrt{a}\,Q_{W\setminus\{j\}}$, operators on distinct private factors commute across adjoints, and $[D_j^*,D_j]=2D_j^*D_j-I$. Setting $S=\sum_{j\in W}c_j D_j$ yields
+\[
+  \|S Q_W\|^2 = \|S^* Q_W\|^2 + \sum_{j\in W}|c_j|^2\bigl(2a\,p_{W\setminus\{j\}}-p_W\bigr)
+  \ge \sum_{j\in W}|c_j|^2\bigl(2a\,p_{W\setminus\{j\}}-p_W\bigr).
+\]
+Dividing by $a$ and substituting $t^2/a=1/K$ gives the linear deletion inequality
+\begin{equation}\label{eq:linear-del}
+  p_{W\cup\{i\}} \ge \left(1-\frac{d}{K}\right)p_W + 2t^2\sum_{j\in W}|M_{ij}|^2 p_{W\setminus\{j\}},
+  \qquad d\coloneqq\sum_{j\in W}|M_{ij}|^2\le K.
+\end{equation}
+Because $1-d/K\ge 0$, we induct directly on $|V|$ from $p_\varnothing=1$. Using $F_{W\setminus\{j\}}^2\ge F_W^2-2K$ and setting $r=d/K\in[0,1]$, dividing~\eqref{eq:linear-del} by $e^{\delta F_W^2/K}$ gives at least $1-r+2ar e^{-2\delta}\ge 1-r+r e^{2\delta}\ge e^{2\delta r}=e^{\delta(F_{W\cup\{i\}}^2-F_W^2)/K}$ by convexity of $r\mapsto e^{2\delta r}$. For $K\ge 22$, the positive root $t$ of $Kt^2+t=1$ satisfies $t<1919/10000$ and $e^{12/25}<2(1-t)$.
+\end{proof}
+
+\subsection{Adaptive Post-Gaussian Projection and Optimal Scale Integration}
+
+\begin{proposition}[Dual scaling with adaptive post-Gaussian projection]\label{prop:dual-scaling}
+For every correlation matrix $A\in\CC^{n\times n}$ ($n\ge N_1$), there exists a diagonal matrix $D=\diag(d_i)\succeq I$ such that $C\coloneqq D^{-1/2}AD^{-1/2}+I-D^{-1}=I+R$ is a correlation matrix satisfying $A\preceq D^{1/2}CD^{1/2}$, $\|R\|_{\op}\le K$, $\sum_{j\ne i}|R_{ij}|^2\le K$ for every $i$, and
+\begin{equation}\label{eq:perm-budget}
+  \log\per(A) \ge S_D + \beta F^2, \qquad S_D\coloneqq\sum_{i=1}^n\log d_i,\qquad F\coloneqq\|R\|_F.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $A=(v_i^*v_j)$ with unit Gram vectors $v_i$. Minimize $\sum_{i=1}^n x_i$ over $x_i\ge 0$ subject to $\sum_i e^{-x_i}v_iv_i^*\preceq KI$. Compactness of bounded-objective sublevels and strict feasibility (large $x_i$) yield a minimum $S_D$ and a separating PSD multiplier $H\succeq 0$ with $l_i\coloneqq v_i^*Hv_i$, $d_i=e^{x_i}=\max(1,l_i)$, $b_i\coloneqq l_i/d_i=\min(1,l_i)$, and $\sum_{i=1}^n b_i = K T$ ($T\coloneqq\tr H$). The public Gram part $P=D^{-1/2}AD^{-1/2}$ satisfies $0\preceq P\preceq KI$, giving $-I\preceq R=P-D^{-1}\preceq KI$, $\|R\|_{\op}\le K$, and $\sum_{j\ne i}|R_{ij}|^2\le(P^2)_{ii}\le K$. Moreover $A+D-I=D^{1/2}CD^{1/2}\succeq A$, and $C$ is a private damping of $A$.
+
+Let $A_+=\{i:d_i>1\}$ ($m=|A_+|$) and $A_0=[n]\setminus A_+$. If $m=0$, then $D=I$ and Lemma~\ref{lem:linear-deletion} proves~\eqref{eq:perm-budget}. Otherwise $T\ge\max_i l_i>1$. For \emph{every} vector $z$ and \emph{every} subset $U\subseteq[n]$, Bargmann--Fock Cauchy--Schwarz yields the deterministic evaluation bound
+\[
+  \prod_{i\in U}|v_i^*z|^2 = |P_U(z)|^2 \le \|P_U\|^2\sum_\nu\frac{|z^\nu|^2}{\nu!} = \per(A[U])\,e^{\|z\|^2}.
+\]
+Crucially, the factor $e^{\|z\|^2}$ is independent of $|U|$. Combining block supermultiplicativity $\per(A)\ge\per(A[U])\per(A[U^c])$ with Lemma~\ref{lem:linear-deletion} on $A[U^c]=C[U^c]$ (for any $U\supseteq A_+$, losing at most $2K|U|$ in ordered energy $F^2$) yields, pointwise in $z$ with $c\coloneqq e^{2\delta}$,
+\[
+  \log\per(A) - S_D - \beta F^2 \ge \sum_{i\in U}\log\frac{|v_i^*z|^2}{c\,d_i} - \|z\|^2.
+\]
+Now select the measurable random subset $U(z)\coloneqq A_+\cup\{i\in A_0:|v_i^*z|^2>c\}$ \emph{after} sampling $z\sim\mathcal{CN}(0,ct'H)$ ($t'>0$). Each nonzero marginal $|v_i^*z|^2$ has law $ct'l_i X$ with $X\sim\mathrm{Exp}(1)$ ($\EE\log X=-\gamma_E$), while $\EE\|z\|^2=ct'T$. If~\eqref{eq:perm-budget} fails, taking expectations yields, for every $t'>0$,
+\begin{equation}\label{eq:phi-bound}
+  \Phi(t') \coloneqq m(\log t'-\gamma_E)+\sum_{i\in A_0} f(t'b_i) < ct'T, \qquad f(q)\coloneqq\EE\log_+(qX) = \int_{1/q}^\infty\frac{e^{-x}}{x}\,dx.
+\end{equation}
+Now apply the scale-integration kernel with $s=5$ and $\alpha=72/125$: we claim
+\begin{equation}\label{eq:scale-kernel}
+  \int_s^\infty \Phi(t)\,t^{-2}\,dt + \alpha\Phi(s) \ge KT.
+\end{equation}
+Each active atom contributes $(1+(1+\alpha s)(\log s-\gamma_E))/s\ge 1$. For an inactive atom with $b>0$ and $q=sb$, integration by parts using $f'(q)=e^{-1/q}/q$ gives $\int_s^\infty f(tb)\,t^{-2}\,dt = b(1-e^{-1/q})+f(q)/s$, so it suffices that $(1+\alpha s)f(q)\ge q e^{-1/q}$. Because $f(q)/(qe^{-1/q})=\int_0^\infty e^{-v}(1+qv)^{-1}\,dv$ is decreasing in $q$, checking $q=s=5$ suffices; splitting off $\log_-(sX)$ gives $f(s)\ge\log s-\gamma_E+e^{-1/s}/s$, and exact rational bounds verify $(1+\alpha s)(\log 5-\gamma_E+e^{-1/5}/5)\ge 5e^{-1/5}$. This proves~\eqref{eq:scale-kernel}.
+
+Finally, set $L\coloneqq n/(cT)\ge K/c\ge 5$. For $t\ge L$, every summand of $\Phi(t)$ grows by at most $\log(t/L)$, so $\Phi(t)\le\Phi(L)+n\log(t/L)$. Inserting~\eqref{eq:phi-bound} on $[s,L]$, at $s$, and at $L$ into~\eqref{eq:scale-kernel} yields
+\[
+  KT < cT\bigl(\log(L/s)+2+\alpha s\bigr) < cT\bigl(\log n + 2 + \alpha s - \log s\bigr) < cT\Bigl(\log n + \frac{3271}{1000}\Bigr).
+\]
+Since $c=e^{6/25}<159/125$, the certificate (\texttt{certify\_threshold\_16810000.py}) verifies $(159/125)(\log N_1+3271/1000)<K_0$ and $18\cdot(159/125)<K_0$, giving $c(\log n+3271/1000)<K_0 u=K$ for all $u\ge 1$, a contradiction.
+\end{proof}
+
+\begin{remark}[Near-optimality of the scale kernel]
+Among all kernels $\int_s^\infty(\cdot)t^{-2}\,dt+\alpha(\cdot)(v)$ ($\alpha\ge 0$) dominating every active and inactive atom, the minimum possible additive constant $2+\alpha v-\log s$ is $s_*-\log s_*$ at $v=s=s_*=\exp(1+\gamma_E)\approx 4.8415$ ($s_*-\log s_*\approx 3.264$), so $3.271$ at $s=5$ is within $0.3\%$ of the kernel optimum.
+\end{remark}
+
+By Proposition~\ref{prop:dual-scaling} and Loewner monotonicity ($I_\lambda(A)\le e^{S_D}I_\lambda(C)$), proving Theorem~\ref{thm:main-threshold} reduces to showing $I_\lambda(C)\le e^{\beta F^2}$ for every core $\lambda\vdash n$ ($h\le\sqrt{n}$, $h\le\lambda_i\le w\le 4h$) and every correlation matrix $C=I+R$ with $\|R\|_{\op}\le K$.
+
+\subsection{Core-Tightened Backwards Orbital Schur Cap}
+
+\begin{proposition}[Flag Schur cap and Frobenius bound]\label{prop:schur-cap}
+For every PSD matrix $C=I+R\in\CC^{n\times n}$ with $\|R\|_{\op}\le K$ and every core $\lambda\vdash n$ ($h\le\sqrt{n}$, $h\le\lambda_i\le 4h$), setting $c_\lambda\coloneqq\prod_{a=1}^h\lambda_a!/\lambda_a^{\lambda_a}$, we have
+\begin{equation}\label{eq:schur-coeff}
+  0 \le f^\lambda I_\lambda(C) \le c_\lambda s_\lambda(C),
+\end{equation}
+and consequently
+\begin{equation}\label{eq:orbital-cap}
+  \log I_\lambda(C) \le \left(\frac{1}{4}\log n + 1.501\right)\sqrt{n} + \frac{1.08}{(1-1/\sqrt{n})^2(1-4K/(\sqrt{n}-1))}\,\frac{F^2}{\sqrt{n}}.
+\end{equation}
+In particular, any violation $I_\lambda(C)>e^{\beta F^2}$ at $n\ge N_1$ forces $F^2\le D_0 u^{11}$ ($D_0=5{,}240{,}000$).
+\end{proposition}
+
+\begin{proof}
+For~\eqref{eq:schur-coeff}, write $C=V^*V$ and $M(x)=\sum_i x_i v_iv_i^*$; by Frobenius's formula, $f^\lambda I_\lambda(C)=[x_1\cdots x_n]s_\lambda(M(x))$. For any matrix $D$ with $n$ columns and leading $r_j=\lambda'_j$ rows $D_j$, we claim $[x_1\cdots x_n]\prod_{j=1}^w\det(D_j\diag(x)D_j^*)\le c_\lambda\prod_j\det(D_jD_j^*)$. Indeed, assuming the multilinear coefficient $b>0$, column scaling $x_i\mapsto e^{y_i}x_i$ minimizing $g(y)+\epsilon\|y\|_2^2$ ($g(y)=\log F(e^y)-\sum y_i$) produces scalings with $g(y)\le g(0)$ and $\|\nabla g(y)\|_\infty$ arbitrarily small; Gram--Schmidt orthogonalization of the scaled rows preserves the nested flag, turning the multilinear ratio into a disjoint-cover probability of independent determinantal subsets with marginals satisfying $1+\partial_i g(y)=\sum_a \lambda_a|T_{ai}|^2$. Exposing the first set $S$ of size $h$, Hadamard bounds the avoidance probability by $\prod_a(1-b_a)^{\lambda_a-1}$ ($b_a=\sum_{i\in S}|T_{ai}|^2$), and the tangent bound $(m-1)\log(1-b_a)\le (m-1)\log(1-1/m)+1-m b_a$ telescopes by induction over columns to $\prod_a\lambda_a!/\lambda_a^{\lambda_a}=c_\lambda$ as $\|\nabla g\|_\infty\to 0$. Averaging over the unitary flag representation $s_\lambda(M)/s_\lambda(1^s)=\int_{U(s)}\prod_j\det((U^*MU)_{[r_j],[r_j]})\,dU$ ($s=\rank(C)\ge h$, trivial if $s<h$) yields~\eqref{eq:schur-coeff}.
+
+To obtain~\eqref{eq:orbital-cap}, evaluate the baseline $\log(c_\lambda s_\lambda(I)/f^\lambda)$ via $s_\lambda(I)/f^\lambda=\prod_{x\in\lambda}(n+c(x))/n!$, the trapezoid bound $\log r!\le(r+\tfrac{1}{2})\log r-r+1$, and $\log n!\ge n\log n-n$. For a core with $b=h/\sqrt{n}\in[\tfrac{1}{2},1]$, the inequality $(\lambda_i-h)(\lambda_i-4h)\le 0$ gives
+\begin{equation}\label{eq:core-row-sq}
+  \frac{1}{n}\sum_{i=1}^h\lambda_i^2 \le (5b-4b^3)\sqrt{n} \le 2.16\sqrt{n},
+\end{equation}
+and the baseline divided by $\sqrt{n}$ is at most $b(1+\tfrac{1}{2}\log(\sqrt{n}/b))+\tfrac{1}{2}(5b-4b^3)\le\tfrac{1}{4}\log n+1.501$ (increasing in $b\in(0,1]$ for $n\ge N_1$). For the ratio $s_\lambda(C)/s_\lambda(I)=\int_{U(n)}\prod_j\det((U^*CU)_{[r_j],[r_j]})\,dU$ (extending to singular $C$ by continuity), Hadamard and $1+x\le e^x$ bound the integrand by $\exp(\sum_{i=1}^h\lambda_i u_i^*R u_i)$. Integrate backwards over $u_h,u_{h-1},\dots,u_1$: conditional on $u_1,\dots,u_{i-1}$, let $s_i$ be the current coefficient of $u_i^*R u_i$, $d_i=n-i+1$, and $R'_i$ the compression of $R$ to $\operatorname{span}(u_1,\dots,u_{i-1})^\perp$. Multiplying by an independent $\mathrm{Gamma}(d_i,1)/d_i$ factor and applying Jensen gives conditional expectation at most $\det(I-(s_i/d_i)R'_i)^{-1}$. Using $-\log(1-x)\le x+x^2/(2(1-\rho))$ on $[-\rho,\rho]$ ($\rho=wK/(n-h)<1$), the linear trace term $\frac{s_i}{d_i}\tr(R'_i)=-\frac{s_i}{d_i}\sum_{a<i}u_a^*R u_a$ subtracts $s_i/d_i$ from all earlier coefficients. The cumulative subtraction $S_i$ satisfies $S_{i-1}=S_i+(\lambda_i-S_i)/(n-i+1)$, whose exact solution is $S_i=(n-i)^{-1}\sum_{j>i}\lambda_j$, ensuring $0\le s_i=\lambda_i-S_i\le\lambda_i$ at every step with zero residual trace error. Summing the quadratic terms with $\tr((R'_i)^2)\le F^2$ and~\eqref{eq:core-row-sq} proves~\eqref{eq:orbital-cap}. Comparing~\eqref{eq:orbital-cap} against $\beta F^2$ gives $F^2\le D_0 u^{11}$ (\texttt{certify\_threshold\_16810000.py}).
+\end{proof}
+
+\subsection{Ferrers-Masked Probability-Shell Wishart Sieve (\texorpdfstring{$2\le k\le J$}{2 <= k <= J})}
+
+Write $I_\lambda(I+R)=1+\sum_{k=2}^n T_k$ where $T_k=\sum_{\tau\vdash k,\,m_1=0}r_\lambda(\tau)F_\tau(R)$, $d(\tau)=\sum_{j\ge 2}m_j$, and $z_\tau=\prod_{j\ge 2}j^{m_j}m_j!$. Separating disjoint $2$-cycles first (whose weights are nonnegative) and applying independent cardioid multipliers $Z_{ii}=2e^{it_i}$ with density $(1+\cos t_i)/(2\pi)$ ($\EE Z_{ii}=1$, $\EE Z_{ii}^m=0$ for $m\ge 2$) on the remaining principal submatrix yields the operator-norm cycle sieve
+\begin{equation}\label{eq:cycle-sieve}
+  |F_\tau(R)| \le \frac{2^{k-2m_2}F^{2d(\tau)}K^{k-2d(\tau)}}{z_\tau}.
+\end{equation}
+(For single $3$- or $4$-cycles combined with an arbitrary matching of $2$-cycles, exact zero-diagonal trace inclusion-exclusion $|4F_{(4)}|=|\tr R^4-2\sum_i d_i^2+\sum_{i,j}|R_{ij}|^4|\le\tr R^4$ removes the $2^j$ factor completely, giving $|F_{(2^a,j)}|\le \frac{(F^2/2)^a}{a!}\frac{F^2K^{j-2}}{j}$ for $j=3,4$.)
+
+Let $G$ be a $h\times w$ matrix with independent standard circular complex Gaussian entries on the cells of $\lambda$ and zeros outside $\lambda$, and set $W=GG^*$. Discarding factorization signs in the Stanley--F\'eray character formula~\cite{FeraySniady2011} gives the exact Wick majorant
+\begin{equation}\label{eq:wick-majorant}
+  (n)_k |r_\lambda(\tau)| \le \EE\prod_{j\ge 2}\tr(W^j)^{m_j}.
+\end{equation}
+
+\begin{lemma}[Sharp Ferrers variance and two-block bidiagonal operator norm]\label{lem:ferrers-gauss}
+For every core $\lambda\vdash n$ with $h\le\sqrt{n}$, $h\le\lambda_i\le 4h$, and $z=n/h^2\in[1,4]$,
+\begin{equation}\label{eq:ferrers-bounds}
+  \EE\tr(W^2) \le \frac{z^2+13z-8}{3z^{3/2}}\,n^{3/2} < \frac{13}{5}n^{3/2},
+  \qquad (\EE\|G\|_{\op}^2)^{1/2} \le \frac{291}{100}n^{1/4}+2\sqrt{2(1+\log h)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding $\EE\tr(W^2)=\sum_i\lambda_i^2+\sum_j(\lambda'_j)^2$, pad the $3h$ columns beyond the $h\times h$ square by zeros and let $U\in[0,1]$ be the normalized height of a uniform extra column, with mean $m=(z-1)/3$ and i.i.d.\ copy $V$. Row $i$ has excess $3h\PP(U\ge i/h)$, so in units of $h^3$,
+\[
+  \EE\tr(W^2)/h^3 = 2+6m+9\EE\min(U,V)+3\EE U^2 = 2+15m+3m^2-\frac{9}{2}\EE|U-V|+3\Var(U).
+\]
+Since $U,V\in[0,1]$, $2\Var(U)=\EE(U-V)^2\le\EE|U-V|$, dropping the negative remainder and substituting $m=(z-1)/3$ yields $(z^2+13z-8)/(3z^{3/2})<13/5$ (sharp on two-row-length cores with rows $h,4h$).
+
+For the operator norm, alternating right and left unitaries bidiagonalize any filled $p\times q$ ($p\le q$) complex Gaussian rectangle into norms of standard vectors of dimensions at most $q$ (diagonal) and $p$ (subdiagonal), giving $(\EE\|X\|_{\op}^2)^{1/2}\le\sqrt{p}+\sqrt{q}+2\sqrt{1+\log p}$; zeroing entries outside $\lambda$ does not increase $L^2$ norm by conditional expectation. For $z\ge 17/15$, the full $h\times 4h$ rectangle gives $3\sqrt{h}\le 2.91 n^{1/4}$. For $z<17/15$, cutting $\lambda$ after column $2h$ leaves at most $(z-1)h$ nonzero rows in the right block, enclosing $\lambda$ in two rectangles of sizes $h\times 2h$ and $\le(z-1)h\times 2h$; combining in $\ell^2$ gives leading coefficient $\sqrt{(5+2\sqrt{2}+\eta+2\sqrt{2\eta})/\sqrt{1+\eta}}<2.91$ on $\eta=z-1\in[0,2/15]$.
+\end{proof}
+
+Both $\|G\|_4$ and $\|G\|_{\op}$ are $1$-Lipschitz in Hilbert--Schmidt norm, hence $1/\sqrt{2}$-Lipschitz in real standard Gaussian coordinates, so each exceeds its mean by $t$ with probability at most $e^{-t^2}$. For $k\le J$, concavity of $\log(1-i/n)$ yields the exact chord bound $((n)_k)^{1/k}\ge n\sqrt{1-J/n}\ge c_d N_1 u^{18}$ ($c_d=9878/10000$). On any event $E$ of probability at most $P_*$ where $\tr(W^2)/d^2\le p$ and $2K\|W\|/d\le y$, inserting $r^k r^{-J}\ge 1$ ($0<r\le 1$, $ry<1$) into~\eqref{eq:cycle-sieve}--\eqref{eq:wick-majorant} bounds the event's contribution to $\sum_{k=2}^J |T_k|$ by
+\[
+  P_* r^{-J}\bigl[\exp(r^2 p H(ry)F^2)-1\bigr], \qquad H(v)\coloneqq\frac{1}{2}+4\sum_{j\ge 3}\frac{v^{j-2}}{j}.
+\]
+Applying this to the first good event $s\le 100$ (with $r=1$, slope $<\beta/2$), to $2{,}045$ nested probability shells on $100\le l\le 4{,}000{,}100$ with shell-optimal $r\le 1$ (deviations $t=\sqrt{s}\,u^{5.5}$, where $p(s,u)\le p_0(s)u^{-9}$, $y(s,u)\le y_0(s)u^{-6}$, and $(a_s(u)-\beta)_+F^2+J\log(1/r)\le E_s u^{11}<(l-50)u^{11}$), and to the dyadic tail $[2^j S_{\mathrm{dbl}},2^{j+1}S_{\mathrm{dbl}}]$ with $r_j=r(2S_{\mathrm{dbl}})/2^j$ (\texttt{certify\_threshold\_16810000.py}), the total contribution of $2\le k\le J$ is at most $\bigl(\tfrac{1}{2}+\tfrac{1}{8}\bigr)(e^{\beta F^2}-1)$.
+
+\subsection{Direct \texorpdfstring{$S_k$}{S\_k} Cauchy--Schwarz Large-Support Tail (\texorpdfstring{$J<k\le n$}{J < k <= n}) and Assembly}
+
+Put $T_2=F^2$, $T_j=2^j K^{j-2}F^2$ ($j\ge 3$), and $P(x)=\exp(\sum_{j\ge 2}T_j^2 x^j/j)$. Weighted Cauchy--Schwarz on $S_k$ with class measure $1/z_\tau$ applied to~\eqref{eq:cycle-sieve} gives directly (with no partition-function exponential)
+\begin{equation}\label{eq:direct-sk}
+  \sum_{\tau\vdash k,\,m_1=0}|r_\lambda(\tau)F_\tau| \le \|r_\lambda\|_{L^2(S_k)}\sqrt{[x^k]P(x)}.
+\end{equation}
+We bound $\|r_\lambda\|_{L^2(S_k)}=(\sum_{\mu\vdash k}(f^{\lambda/\mu}/f^\lambda)^2)^{1/2}$ by the minimum of three exact estimates:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{Trimmed order-volume skew bound:} in Naruse's excited-diagram formula~\cite{Naruse2014}, removing top rows and left columns of $\mu$ of length $>2\sqrt{k}$ (each bounded by the complete homogeneous coefficient $\prod_{j=0}^{p-1}(n+jH_*)/p!$, $H_*=w+h\le 5\sqrt{n}$) and embedding the remaining excited diagrams as interior-disjoint hook-length intervals shifted by $w(j-1)+h(i-1)$ in $[0,n+2H_*\sqrt{k}]$ yields
+  \[
+    (n)_k\frac{f^{\lambda/\mu}}{f^\lambda}\le\frac{n^k}{\sqrt{k!}}\max\!\left(1+\frac{2H_*\sqrt{k}}{n},\,\frac{e}{2}+\frac{eH_*\sqrt{k}}{2n}\right)^k,
+  \]
+  and $p(k)\le e^{3\sqrt{k}}$ gives $\|r_\lambda\|_{L^2(S_k)}\le C_{\mathrm{trim},k}^k/\sqrt{k!}$.
+  \item \emph{Naruse rectangle domination:} enlarging $\lambda$ to $(w^h)$ preserves all excited moves and weakly increases every hook; rotating the skew complement in $(w^h)$ gives the exact rectangle identity
+  \begin{equation}\label{eq:naruse-rect}
+    (n)_k\frac{f^{\lambda/\mu}}{f^\lambda}\le\frac{f^\mu}{k!}\prod_{(i,j)\in\mu}(h+j-i)(w+i-j)\le\frac{f^\mu}{k!}\!\left(\frac{w+h}{2}\right)^{2k},
+  \end{equation}
+  and $\sum_{\mu\vdash k}(f^\mu)^2=k!$ gives $\|r_\lambda\|_{L^2(S_k)}\le [((w+h)/2)^2/(n)_k^{1/k}]^k/\sqrt{k!}$.
+  \item \emph{Column orthogonality:} for every $k\le n$, using the core hook-mean bound $n!/(f^\lambda)^2\le (e D_4)^n=(2e)^n$ (Proposition~\ref{prop:rank-global} below),
+  \[
+    \|r_\lambda\|_{L^2(S_k)}^2 = \frac{1}{k!}\sum_{\pi\in S_k}\left(\frac{\chi^\lambda(\pi)}{f^\lambda}\right)^2 \le \frac{n!}{k!(f^\lambda)^2}\le \frac{(2e)^n}{k!}.
+  \]
+\end{enumerate}
+\begin{proof}[Proof of Theorem~\ref{thm:main-threshold}]
+We partition $[J,n]$ into $28$ explicit rational bands ($27$ bands covering $[0.0242,0.35]$ via (i)--(ii) and one band on $[0.35,1]$ via (iii)), so on each band $\|r_\lambda\|_{L^2(S_k)}^2\le (B_0/u^{11})^k$. Setting $x=B_0\rho^2/u^{11}$ with $\rho>1$ and $z=4K^2x\le 4K_0^2B_0\rho^2 u^{-9}<1$ in~\eqref{eq:direct-sk} and summing geometrically over the band yields at most $\frac{1}{8\cdot 28}(e^{\beta F^2}-1)$ (using $x_F/(1-e^{-\beta_0 x_F})\le D_0+1/\beta_0$), with minimum logarithmic margin $+5{,}203.1$ across all $28$ bands (\texttt{certify\_\allowbreak threshold\_\allowbreak 16810000.py}). Combining the $2\le k\le J$ shell bound $(\frac{1}{2}+\frac{1}{8})(e^{\beta F^2}-1)$ with the $J<k\le n$ bound $\frac{1}{8}(e^{\beta F^2}-1)$ yields $|I_\lambda(C)-1|\le\frac{3}{4}(e^{\beta F^2}-1)\le e^{\beta F^2}-1$ (with equality at $F=0$, where $C=I$). Together with Proposition~\ref{prop:dual-scaling}, pure peeling, and Theorem~\ref{thm:width-four}(b), this proves $I_\lambda(A)\le\per(A)$ for all $n\ge 16{,}810{,}000$ and all $\lambda\vdash n$. For any non-split alternating character $\chi\in\widehat{A_n}$, $d_\chi^{A_n}(A)=\frac{1}{2}(I_\lambda(A)+I_{\lambda'}(A))\le\per(A)$ follows immediately.
+\end{proof}
+
+\section{All-\texorpdfstring{$n\ge 212$}{n >= 212} Derangement Bounds and Order-\texorpdfstring{$212$}{212} Regimes: Proof of \texorpdfstring{Theorem~\ref{thm:derangement-212}}{Theorem 1.3}}\label{sec:order212}
+
+\begin{proof}[Proof of Theorem~\ref{thm:derangement-212}(a)]
+Combining~\eqref{eq:naruse-rect} with $k!\ge(k/e)^k$ and $(n)_k\ge(n/e)^k$ bounds the large-support sum at support $k$ by $(G_0 u/\sqrt{k})^k$ with $G_0=34/5\ge(e/2)(4+1)$ (or $G_0=7$ for $W=1019/250$). Setting $K_{\mathrm{cut}}=\max(\lfloor\sqrt{n}\rfloor,\lfloor (G_0/\theta)^2 u^2\rfloor)$ gives tail at most $G_0^2\frac{\theta^{13}}{1-\theta}\frac{u^2}{\sqrt{n}}$ for \emph{every} $n\ge 196$, hence all $n\ge 212$.
+
+For $2\le k\le K_{\mathrm{cut}}$, write $(n)_m r_\lambda(\gamma)=\sum_{ab=\gamma}(-1)^a n_\lambda(a,b)$ via Stanley--F\'eray~\cite{FeraySniady2011} and let $b_m=\frac{1}{m!}\sum_{\gamma\in D_m}|g(\gamma)|$ sum the \emph{transitive} part $g(\gamma)$. Factoring over orbits of $\langle a,b\rangle$ gives $\frac{(n)_k}{k!}\sum_{\gamma\in D_k}|r_\lambda(\gamma)|\le [z^k]\exp(\sum_{m=2}^k b_m z^m)$, with exact signed small-orbit coefficients (writing $p_r=\sum_{x\in\lambda}c(x)^r$ and $L=\binom{n}{2}$)
+\[
+  b_2 = |p_1|,\qquad b_3 = |p_2-L|,\qquad b_4 = |p_3-(2n-3)p_1|+\tfrac{1}{2}|3p_2-2L|
+\]
+(note that the disconnected $(2)(2)$ orbit cancels $p_1^2$ from $b_4$ completely). For $m\ge 5$, bounding transitive pairs by $d(a)+d(b)\ge m-1$ and $\sum_{a\in S_m}(2/m)^{d(a)}\le 2^{m-1}$ gives $b_m\le\frac{n}{2m}(D_0 U_m)^{m-1}$ ($D_0=11/2$, $U_m=\max(w,m/2)$). Evaluating at $z=Fu/n$ ($F=15/14$, $t=61/25\le 212^{1/6}$) certifies the exact Pareto pairs $(C_{\mathrm{der}},c_{\mathrm{eff}})=(4,1/16)$ and $(31/10,1/20)$ at $W=4$, $(17/4,1/16)$ at $W=1019/250$, and $(11/10,1/10)$ on the $n=212$ core box $W=8/5$ (\texttt{verify\_width\_four\_\allowbreak and\_derangement\_212.py}).
+
+For the all-$n\ge 212$ Frobenius ball $u\le 1/2$, separating involutions (whose deficit coefficients $1-r_\lambda(\pi)$ are nonnegative) from permutations with a cycle of length $\ge 3$ (generating series $e^{-z}/(1-z)-e^{z^2/2}$) yields $I_\lambda(I+R)\le\per(I+R)$ whenever $\frac{1-\beta_n}{2}-g_3 u/3-g_4 u^2/4-2\sum_{k\ge 5}b_k u^{k-2}>0$, which holds uniformly for $u\le 1/2$ at all $n\ge 212$ (\texttt{verify\_schur\_cap\_\allowbreak and\_rank\_tail.py}, which also records the strict-$w<4(h-1)$ core $(51^7,14^7)$ of size $455$ with $\sqrt{455}\,r_\lambda((12))>1.54$). For $\||R|\|_{\op}\le a=1/100$, permanent-ratio induction (as in part~(b) below) gives $\per(I+R)\ge\exp(0.49\,u^2)$, which dominates the prefix $K'=4095$ plus pointwise Naruse tail $|r_\lambda(\tau)|\le(7/k^{1/4})^k$ for all $n\ge 212$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:derangement-212}(b),(c)]
+Exhaustive enumeration finds exactly $74$ surviving cores at $n=212$, all lying inside $\mathcal{E}$ ($184$ partitions), with minimum degree $f_*=f^{p_0}\approx 1.192\times 10^{168}$ at $p_0=(16,16,15^{12})$ and maximum content sum $272$ (\texttt{verify\_\allowbreak width\_\allowbreak four\_\allowbreak and\_\allowbreak derangement\_\allowbreak 212.py}).
+
+\emph{Pooled star-transposition bound.} Write any $\sigma\in S_n$ of support $k\ge 3$ as a product of star-transpositions (one anchor per cycle, each non-anchor letter occurring once; there are at least $\lceil k/2\rceil$ non-anchors). Select $l\ge 2$ non-anchor letters ($l=2$ for $k\ge 3$, $l=3$ for $k\ge 5$) and assign each a disjoint pool $P_j$ of size $m=1+\lfloor(n-k)/l\rfloor$ consisting of itself and unused fixed points. Averaging over independent draws from $\prod_j P_j$ preserves the conjugacy class of $\sigma$ and replaces the $l$ transpositions in the unitary representation $\rho_\lambda$ by Jucys--Murphy averages $S_j=\frac{1}{m}\sum_{x\in P_j}\rho_\lambda((a_j\,x))$, which satisfy $\|S_j\|_{\op}\le\min(1,M/m)$ ($M=\max(\lambda_1-1,\ell(\lambda)-1)\le 21$) and $(f^\lambda)^{-1}\tr(S_j^2)=(1+(m-1)r_\lambda(3))/m$. Applying Schatten Cauchy--Schwarz to two averages and operator norm to the remaining $l-2$ yields
+\[
+  |r_\lambda(\sigma)| \le \frac{1+(m-1)r_\lambda(3)}{m}\min\!\left(1,\frac{M}{m}\right)^{l-2}.
+\]
+Using $r_\lambda(3)\le a_3=(6370+16\cdot 21^2-\binom{212}{2})/(2\binom{212}{3})=-8940/3131240<0$ together with column orthogonality $|r_\lambda(\sigma)|\le\sqrt{(n-k)!z_{\max}(k)}/f_*$ certifies $|r_\lambda(\sigma)|\le\gamma_k\le 1/80$ for all $2\le k\le 212$ and all $\lambda\in\mathcal{E}$ (\texttt{verify\_order\_212\_balls\_and\_swaps.py}).
+
+\emph{Two-coloring Frobenius ball and operator ball.} Write $B=|R|$ entrywise, $x=\tr(B^2)=u^2$, $v=\|B\|_{\op}$, and $P_S=\per(A[S])$. Expanding $P_S$ sequentially gives $P_S\ge 1+\sum_{i<j\in S}|R_{ij}|^2 - P_{[n]}\sum_{|C|\ge 3\text{ in }S}|w(C)|$. Coloring $[n]$ independently red/blue with probability $1/2$ and taking expectations in $P_{[n]}\ge P_{\mathrm{red}}P_{\mathrm{blue}}\ge P_{\mathrm{red}}+P_{\mathrm{blue}}-1$ yields (since an oriented $j$-cycle is monochromatic with probability $2^{1-j}$)
+\[
+  P_{[n]} \ge \frac{1+x/4}{1+b_0 x},\qquad b_0\ge\frac{1}{2}\sum_{j\ge 3}\frac{(v/2)^{j-2}}{j}.
+\]
+For $u\le T=101/100$, this gives $P_{[n]}\ge 1+e_0 x$ with $e_0=(1/4-b_0)/(1+b_0 T^2)$, and exact rational arithmetic checks $\sum_{k=2}^{212}\gamma_k\frac{!k}{k!}T^{k-2}<e_0$. For the operator ball $v\le V=1/4$, expanding $P_S$ at $i\in S$ with $d_i=\sum_{j\in S}B_{ij}^2$ inductively gives $1+cd_i\le P_S/P_{S\setminus\{i\}}\le 1+d_i/(1-V)$ with $c=(1+V^2/(1-V))^{-1}-V/(1-V)=23/39$, hence $\log P_{[n]}\ge bx$ ($b=184/647$). Meanwhile, $|r_\lambda(\sigma)|\le 1/80$ gives $I_\lambda(A)\le 1+(\exp(gx)-1)/80$ ($g=11/18$), and monotonicity of $(e^{gx}-1)/(e^{bx}-1)$ on $(0,212/16]$ certifies $I_\lambda(A)\le\per(A)$. The rank-$34$ and tail-$3/4$ bounds follow directly from~\eqref{eq:proj-cap}, $L_J(212,34)>4\cdot 212!/f_*^2$, and projection monotonicity $\per(A)\ge L_J(212,34)(1-s)$.
+
+\emph{Single-swap obstructions.} For $k=1$, the prefix addition on columns $1,\dots,q$ always has negative sign, forcing any unique-negative target to arise by whole-row deletion; case analysis on the marked column $j$ produces a second strictly negative addition in every case. For $k=q=2$, the addition creating one new row and one new column ($p=-h<z_1<z_2<t=B$) has determinant sign matching $-(z_1-p-1)(t-z_2)-(z_2-p)(t-z_1)-(z_1-p)+1<0$, providing a second negative distinct from $\lambda\in\mathcal{E}$. Exhaustive sign enumeration in \texttt{verify\_order\_212\_balls\_and\_swaps.py} confirms that $(14^{14})$ admits no single $k\le 2$ swap exit for any $q$.
+\end{proof}
+
+\section{Linear-Rank Dominance and the Ellipsoidal OU Cap: Proof of \texorpdfstring{Theorem~\ref{thm:linear-rank}}{Theorem 1.4}}\label{sec:rank}
+
+\begin{proposition}[Global rank and spectral-tail bounds]\label{prop:rank-global}
+For every PSD correlation matrix $A\in\CC^{n\times n}$ of rank $r$ and every $\lambda\vdash n$,
+\begin{equation}\label{eq:rank-pair}
+  I_\lambda(A)\le \frac{n!}{(f^\lambda)^2}, \qquad \per(A)\ge L(n,r)\coloneqq r^{\overline{n}}\exp(-nH_{r-1}).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The first inequality is~\eqref{eq:proj-cap}. For the second, writing a standard complex Gaussian $g\in\CC^r$ as radius times uniform unit sphere direction $u$, the radial $2n$-th moment is $r^{\overline{n}}$ and each squared overlap $|\langle u,v_i\rangle|^2$ is $\mathrm{Beta}(1,r-1)$ with mean logarithm $-H_{r-1}$; Jensen's inequality gives~\eqref{eq:rank-pair}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear-rank}(a)]
+For any core $\lambda$ with $h$ rows and $h\le\lambda_i\le 4h$, setting $m=n/h^2\in[1,4]$, the mean hook length satisfies $H_\lambda^{1/n}\le(\sum\lambda_i^2+\sum(\lambda'_j)^2)/(2n)\le\sqrt{n}\cdot\frac{6-4/m}{2\sqrt{m}}\le\sqrt{2n}$ (attained at $m=2$, giving $D_4=(4+2)^3/(27\cdot 4)=2$). Hence $(n!/(f^\lambda)^2)^{1/n}\le 2e$, whereas $H_{r-1}\le\log(2r-1)$ gives $L(n,r)^{1/n}\ge n/(2er)$. Since $4e^2<30$, $\rank(A)\le n/30$ implies $I_\lambda(A)\le\per(A)$. For a full-rank matrix with $\sum_{j>r}\alpha_j\le n/8$, projecting Gram vectors onto the top $r$ eigenvectors gives squared projected lengths $q_i$ with $\sum(1-q_i)\le n/8$, leaving $m_0\ge 3n/4$ indices with $q_i\ge 1/2$; block supermultiplicativity and Loewner monotonicity give $\per(A)\ge 2^{-m_0}L(m_0,r)\ge(m_0/(4er))^{m_0}$, whose $n$-th root exceeds $2e$ whenever $r\le n/140$ (\texttt{verify\_schur\_cap\_and\_rank\_tail.py}).
+
+Granting $\delta\le 13$, the stronger bound $f^\eta\ge\lfloor L\rfloor$ with greedy rows in the Vandermonde formula closes $14\le h\le 21$ for $D=\max(20,\lfloor\sqrt{n}\rfloor)$, while for $h\ge 22$ the hook bound gives $(f^\eta)^{1/n}\ge hx^2/(e(3x-2))$ and $H_{D-1}-\log D<\log(9/5)$ suffices (\texttt{verify\_width\_four\_and\_low\_rank.py}). For a boundary rectangle $(q^R)$ with $d=\min(q,R)$ and $m=\max(q,R)$, either $d\le 13$, $m\ge 4(d-1)$ (Theorem~\ref{thm:width-four}(b)), $d\ge 22$ ($16d/(25e^2)>9/5$), or $14\le d\le 21$ (certified by the exact finite loop in \texttt{verify\_width\_four\_and\_low\_rank.py}).
+\end{proof}
+
+\paragraph{Motivation for the ellipsoidal Ornstein--Uhlenbeck cap.}
+The global projector bound $n!/(f^\lambda)^2$ cannot pass rank $\approx n/15$ even on squares because $(f^\lambda)^2/n!\approx e^{-n}$ loses a full exponential in $n$. By contrast, applying an ellipsoidal change of measure $T\succ 0$ ($\tr T=r$) inside the Gaussian permanent integral produces a $\log\det T$ surplus that exactly pays for the trace term $\tr(B)-n$ of a new Ornstein--Uhlenbeck block Gaussian moment cap with \emph{zero} quadratic Frobenius slope, pushing linear-rank dominance all the way to $0.58n$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear-rank}(b)]
+Let $B\in\CC^{n\times n}$ be any PSD matrix and $p\ge 2$ an integer with $p-1\ge e\|B\|_{\op}$. Let $Z$ be an $n\times h$ proper complex Gaussian matrix with row covariance $B$, randomly assign row indices to blocks of sizes $c_j=\lambda'_j$, and let $Z_j$ be the $c_j\times c_j$ block on the first $c_j$ columns. Highest-weight Schur--Weyl contraction gives $I_\lambda(B)=\EE\prod_{j=1}^w|\det Z_j|^2/c_j!$. For each fixed assignment, let $B_j$ be the diagonal block of $B$ on block $j$, raise eigenvalues of $B_j$ below $1/e$ to $1/e$ to obtain $T_j$, and form $B^+=B+\bigoplus_j(T_j-B_j)$. Adding independent centered Gaussian noise only increases the holomorphic squared determinant moment by Jensen, and $(p-1)\bigoplus_j T_j\succeq\|B\|_{\op}I$ yields $B^+\preceq p\bigoplus_j T_j$.
+
+Whitening each block $j$ to a standard Gaussian produces joint covariance $\preceq pI$. For any whitened blocks $M_j X$ ($M_jM_j^*=I$, $\|\sum_j M_j^*M_j\|_{\op}\le p$) and smooth positive $f_j$, setting $u_j=\log P_t f_j^p$ under the Ornstein--Uhlenbeck semigroup ($\mathcal{L}=\Delta-x\cdot\nabla$) and $U=\sum_j u_j(M_j x)/p$ gives $(\partial_t-\mathcal{L})e^U = e^U(\sum_j|\nabla u_j|^2/p-|\sum_j M_j^*\nabla u_j/p|^2)\ge 0$; integrating from $t=0$ to $\infty$ proves $\EE\prod_j f_j(M_j X)\le\prod_j\|f_j\|_{L^p}$. Applying this to $|\det Z_j|^2/c_j!$, each marginal has law $\det(T_j)\prod_{k=1}^{c_j}\mathrm{Gamma}(k,1)/c_j!$, whose $\log L^p$ norm is $\log\det T_j + g_p(c_j)$. Since $\log\max(x,1/e)\le x-1$ for all $x\ge 0$, summing over blocks gives $\sum_j\log\det T_j\le\tr(B)-n$, proving $\log I_\lambda(B)\le\tr(B)-n+G_p(\lambda)$.
+
+Now realize $A=(v_i^*v_j)$ in $\CC^r$ ($r\ge\rank(A)$) and choose $T\succ 0$ of trace $r$ maximizing $\log\det T+\sum_{i=1}^n\log(v_i^*Tv_i)$. Stationarity gives $\sum_i v_iv_i^*/d_i + T^{-1} = (1+n/r)I$ ($d_i=v_i^*Tv_i$). For $B=D^{-1/2}AD^{-1/2}$, we obtain $\|B\|_{\op}\le 1+n/r$ and $\tr(B)-n=r-\tr(T^{-1})\le\log\det T$. Substituting $z=T^{1/2}y$ in the complex Gaussian integral for $\per(A)$ and integrating out the radius gives
+\[
+  \per(A) = (\det T)\,r^{\overline{n}}\,\EE_u\!\left[\frac{\prod_{i=1}^n|\langle T^{1/2}v_i,u\rangle|^2}{(u^*Tu)^{n+r}}\right],
+\]
+and log-Jensen using $\EE\log(u^*Tu)\le\log(\tr T/r)=0$ yields $\log\per(A)\ge L(n,r)+\log\det T+\sum_i\log d_i$. Comparing against $I_\lambda(A)=(\prod_i d_i)I_\lambda(B)$ cancels both $\sum\log d_i$ and $\log\det T$, proving $I_\lambda(A)/\per(A)\le\exp(G_p(\lambda)-L(n,r))$. By concavity of $g_p$ and $w\le 4\sqrt{n}$, $G_p(\lambda)/n\le g_p(\sqrt{n}/4)/(\sqrt{n}/4)$; exact rational checks (\texttt{verify\_ellipsoidal\_linear\_rank.py}) certify all five rows of Table~\ref{tab:rank-table} (as well as the $3/4$ unrestricted Frobenius ball for $n\ge 4096$ and the untyped two-row swap obstruction on squares).
+\end{proof}
+
+\section{All-Order Split Self-Conjugate Hooks: Proof of \texorpdfstring{Theorem~\ref{thm:split-hooks}}{Theorem 1.5}}\label{sec:split-hooks}
+
+\paragraph{Motivation.}
+Bounding the split character difference $\Delta_\lambda(A)$ termwise by entry moduli fails catastrophically on long hooks because the exceptional hook cycle class $(2k+1)$ carries alternating signs that cannot be controlled by absolute traces. Instead, realizing the self-conjugate hook $\lambda=(k+1,1^k)$ as the middle exterior power $\bigwedge^k U$ ($U=(e'_0)^\perp\subset\CC^{2k+1}$) turns the split involution into the Hodge star $*(e'_0\wedge\cdot)$, which pairs the \emph{top permanent cut} across a $k\mid(k+1)$ bipartition directly against a \emph{projected determinant} whose complementary-minor identity is controlled by $\per(A)-D_k(A)$ at every order $k\ge 1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:split-hooks}]
+Let $n=2k+1$, $m=k+1$, and normalize $A=(v_i^*v_j)$ to a correlation matrix. For any $k$-subset $L\subset[n]$, write $W,Z$ for the column matrices of Gram vectors in $L$ and $L^c$, $M=W^*Z$, $H=Z^*Z$, $p_s=\per(M_{\widehat{s}})$, $d_s=(-1)^{s-1}\det(M_{\widehat{s}})$ ($1\le s\le m$, deleting column $s$), and put $C_L=\|Zp\|^2$, $B_L=\|Zd\|^2$. Expanding $\per(A)$ by double cosets of $S_k\times S_m$ decomposes $\per(A)$ into $k+1$ nonnegative cuts indexed by the number $j$ of cross-exchanges; cut $0$ is $\per(A[L])\per(A[L^c])$, and the top cut $j=k$ equals $p^*Hp=C_L$, so
+\begin{equation}\label{eq:top-cut}
+  C_L \le \per(A) - \per(A[L])\per(A[L^c]).
+\end{equation}
+
+Let $I_j$ denote the normalized ordinary hook immanant of leg length $j$ at order $n$, and put $D_k=\EE_L[\det A[L]\per A[L^c]]$. Because the trace of $\bigwedge^k\CC^n$ sums signed permutations fixing a $k$-subset, decomposing $\bigwedge^k\CC^n=\bigwedge^k U\oplus(e'_0\wedge\bigwedge^{k-1}U)$ gives
+\[
+  D_k = \frac{n-k}{n}I_k + \frac{k}{n}I_{k-1} \ge I_k,
+\]
+where the inequality uses hook immanant ordering $I_{k-1}(A)\ge I_k(A)$~\cite{Heyfron1988} (also immediate from $p=1$ pure peeling~\cite{Kunisky2026}). Define $Jx\coloneqq *(e'_0\wedge x)$ on $\bigwedge^k\CC^n$ via the complex-linear extension of the real Hodge star. Then $J$ vanishes on $e'_0\wedge\bigwedge^{k-1}U$, satisfies $J^2=(-1)^k$ on $\bigwedge^k U$, commutes with $A_n$, and anticommutes with odd permutations; hence a unit-modulus scalar multiple of $J$ is a Hermitian involution whose $\pm 1$-eigenspaces are the two split $A_n$-constituents $\lambda^\pm$. Computing $\tr(J\bigwedge^k\pi)$ in the subset basis of $\bigwedge^k\CC^n$, only permutations with $\pi(L)=L^c\setminus\{s\}$ contribute, with orientation sign alternating in the position of $s\in L^c$. Summing over $\pi$ yields, for signs $e_L\in\{\pm 1\}$ and a unit phase $\zeta$,
+\[
+  \Delta_\lambda(A) = \frac{\zeta}{\sqrt{n}\,f^\lambda}\sum_{|L|=k} e_L\,p^*Hd.
+\]
+Using $\binom{n}{k}/f^\lambda=n/m$ and Cauchy--Schwarz twice gives
+\begin{equation}\label{eq:delta-cs}
+  |\Delta_\lambda(A)| \le \frac{\sqrt{n}}{m}\sqrt{\EE[B_L]\,\EE[C_L]}.
+\end{equation}
+
+When $H$ is nonsingular, Cauchy--Binet and $P_Z=ZH^{-1}Z^*$ give the complementary-minor identity $B_L=\det(H)\det(MH^{-1}M^*)=\det(H)\det(W^*P_ZW)$. Each diagonal entry of $W^*P_ZW$ lies in $[0,1]$, so Hadamard bounds $\det(W^*P_ZW)$ by the average of its diagonal entries, while AM--GM on the eigenvalues of $\adj(H)$ ($\tr H=m$) bounds $\|\adj(H)\|_{\op}\le(m/k)^k$, yielding
+\begin{equation}\label{eq:BL-bound}
+  B_L \le \frac{(m/k)^k}{k}\sum_{i\in L,\,j\notin L}|A_{ij}|^2,
+\end{equation}
+which extends to singular $A$ by continuity of polynomials along $(A+tI)/(1+t)$ as $t\downarrow 0$.
+
+Now let $k\ge 2$, let $s$ be the mean of $|A_{ij}|^2$ over unordered pairs, $l=\lfloor k/2\rfloor$, and set $X=\EE[(\per A[L]-\det A[L])\per A[L^c]]$ and $Y=\per(A)-\EE[\per A[L]\per A[L^c]]$, so $X+Y=\per(A)-D_k$. Choosing a uniform $l$-edge matching in $L$ gives $\per A[L]\ge 1+\sum_{\text{matching}}|A_{ij}|^2$, while starting Gram--Schmidt with a uniform pair in $L$ gives $\det A[L]\le 1-|A_{ij}|^2$; since $\per A[L^c]\ge 1$, averaging yields $X\ge(l+1)s$. Combining~\eqref{eq:top-cut},~\eqref{eq:BL-bound}, and $\sqrt{XY}\le(X+Y)/2$ in~\eqref{eq:delta-cs} gives
+\[
+  |\Delta_\lambda(A)| \le \left(\frac{n(m/k)^k}{4m(l+1)}\right)^{1/2}(\per(A)-D_k),
+\]
+whose squared prefactor is strictly below $3/4$ for all $k\ge 2$. Since $d_{\lambda^\pm}^{A_n}(A)=I_k(A)\pm\Delta_\lambda(A)\le D_k(A)+|\Delta_\lambda(A)|\le\per(A)$, this proves dominance for all $k\ge 2$.
+
+For $k=1$ ($n=3$), setting $z=A_{12}A_{23}A_{31}=r^3e^{i\phi}$ and $s_0=|A_{12}|^2+|A_{23}|^2+|A_{31}|^2\ge 3r^2$, direct character evaluation gives $\per(A)-I_1(A)=s_0+3\operatorname{Re}z$ and $|\Delta_{(2,1)}(A)|=\sqrt{3}\,|\operatorname{Im}z|$. Setting all three off-diagonal entries to $re^{i\phi/3}$ minimizes $s_0$ while preserving PSD feasibility $1-3r^2+2r^3\cos\phi\ge 0$. Maximizing $r\sin\phi/(\sqrt{3}(1+r\cos\phi))$ pushes $r$ to the zero-determinant boundary $x=r^2\in[1/4,1]$, yielding $(1-x)\sqrt{4x-1}/(\sqrt{3}(5x-1))$, whose unique interior maximum is attained at $x_*=(\sqrt{6}-1)/5$ on a complex rank-$2$ circulant (\texttt{verify\_split\_hooks\_and\_stretch.py}).
+\end{proof}
+
+\section{Computational Verification and Remaining Open Gap}\label{sec:verification}
+
+All rational certificates, finite loops, and structural identities in Theorems~\ref{thm:main-threshold}--\ref{thm:split-hooks} are verified by a pure standard-library Python~3 suite (\texttt{verify\_all.py}, dispatching seven modules under \texttt{scripts/} using exact \texttt{fractions.Fraction} arithmetic, zero \texttt{assert} statements, and explicit \texttt{RuntimeError} guards):
+\begin{itemize}[nosep]
+  \item \texttt{certify\_threshold\_\allowbreak 16810000.py}: verifies every inequality of Theorem~\ref{thm:main-threshold} across all $n\ge 16{,}810{,}000$ ($2{,}045$ finite probability shells, doubling tail, and $28$ direct-$S_k$ tail bands);
+  \item \texttt{verify\_width\_four\_\allowbreak and\_derangement\_212.py}: verifies Theorem~\ref{thm:width-four} (including the first $q=4r$ PPT failure at $(246,984)$), Theorem~\ref{thm:derangement-212}(a), and the $74$ surviving cores at $n=212$;
+  \item \texttt{verify\_order\_212\_\allowbreak balls\_and\_swaps.py}: verifies Theorem~\ref{thm:derangement-212}(b),(c) (uniform $|r_\lambda|\le 1/80$, balls $101/100$ and $1/4$, rank $34$ / tail $3/4$, and single-swap obstructions);
+  \item \texttt{verify\_\allowbreak width\_\allowbreak four\_\allowbreak and\_\allowbreak low\_\allowbreak rank.py}: verifies Theorem~\ref{thm:width-four}(b), the rank-$\max(20,\lfloor\sqrt{n}\rfloor)$ bound, and all rank-boundary rectangles $(q^R)$;
+  \item \texttt{verify\_\allowbreak schur\_\allowbreak cap\_\allowbreak and\_\allowbreak rank\_\allowbreak tail.py}: verifies the global rank $n/30$ and spectral-tail $n/140$ bounds, the $u\le 1/2$ Frobenius ball, and the strict-box $(51^7,14^7)$ transposition example;
+  \item \texttt{verify\_\allowbreak ellipsoidal\_\allowbreak linear\_\allowbreak rank.py}: verifies Theorem~\ref{thm:linear-rank}(b) (Table~\ref{tab:rank-table}) and the untyped two-row swap obstruction on squares;
+  \item \texttt{verify\_split\_hooks\_\allowbreak and\_stretch.py}: verifies Theorem~\ref{thm:split-hooks} and the stretch bound $q\ge\lceil 5b/4\rceil$.
+\end{itemize}
+Running \texttt{verify\_all.py} under both \texttt{python3 -I -B} and \texttt{python3 -O} completes in roughly $11$ seconds ($<40$\,MB RAM) with byte-identical output.
+
+\paragraph{Remaining open gap.}
+For the ordinary symmetric-group conjecture, the open window is now compressed to $212\le n\le 16{,}809{,}999$, with all matrices of rank at most $\max(20,\lfloor\sqrt{n}\rfloor,\lfloor n/30\rfloor)$, all linear-rank regimes in Table~\ref{tab:rank-table}, and all local balls of Theorem~\ref{thm:derangement-212} already resolved. Pushing the analytic threshold below $10^6$ within the present framework faces two explicit barriers: the Gaussian bad-shell cutoff $J\lesssim n/(2K)$ meets the large-support Cauchy--Schwarz requirement $J\gtrsim 4eK^2 c_0^2$ and $D_0^2$-scaling right near $n\approx 1.6\times 10^7$. Closing the gap down to $n=212$ will likely require either a non-Cauchy--Schwarz signed estimate on medium supports avoiding the $2^j$ phase-sieve loss and $D_0^2$ squaring, or a permanent lower bound removing the $\log n$ dependence of $K$. For the alternating group $A_n$, split characters beyond self-conjugate hooks (and large-order squares) remain open.
+
+\section*{Author Contributions and Use of AI}
+
+Peiwei Wu and Qian Peng conceived the research program, posed the problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+{\raggedright
+\begin{thebibliography}{15}
+
+\bibitem{CheonWanless2005}
+G.-S.~Cheon and I.~M.~Wanless,
+An update on Minc's survey of open problems involving permanents,
+\emph{Linear Algebra Appl.} \textbf{403} (2005), 314--342.
+
+\bibitem{FeraySniady2011}
+V.~F\'eray and P.~\'Sniady,
+Asymptotics of characters of symmetric groups related to Stanley character formula,
+\emph{Ann. of Math.} (2) \textbf{173} (2011), 887--906.
+
+\bibitem{Heyfron1988}
+P.~Heyfron,
+Immanant dominance orderings for hook partitions,
+\emph{Linear and Multilinear Algebra} \textbf{24} (1988), 65--78.
+
+\bibitem{JamesLiebeck1987}
+G.~D.~James and M.~W.~Liebeck,
+Permanents and immanants of Hermitian matrices,
+\emph{Proc. London Math. Soc.} (3) \textbf{55} (1987), no.~2, 243--265.
+
+\bibitem{Kunisky2026}
+D.~Kunisky,
+\href{https://github.com/tkunisky/lean-lieb}{\emph{Lieb's permanental dominance conjecture for immanants of all sufficiently large orders}},
+manuscript and Lean~4 formalization, December~6, 2026,
+\href{https://github.com/tkunisky/lean-lieb/tree/3717a708dddf6828cbdcc9cf9fc6acaca133de05}{commit \texttt{3717a708dddf6828cbdc}\allowbreak\texttt{c9cf9fc6acaca133de05}}.
+
+\bibitem{Li2026}
+Y.~Li,
+\href{https://arxiv.org/abs/2609.13412}{Lieb's permanental dominance conjecture for ordinary immanants through order fifteen},
+arXiv:2609.13412 (2026).
+
+\bibitem{Lieb1966}
+E.~H.~Lieb,
+Proofs of some conjectures on permanents,
+\emph{J. Math. Mech.} \textbf{16} (1966), no.~2, 127--134.
+
+\bibitem{Naruse2014}
+H.~Naruse,
+Schubert calculus and hook formula,
+talk slides at 73rd S\'eminaire Lotharingien de Combinatoire, Strobl, Austria, 2014.
+
+\bibitem{Pate1992}
+T.~H.~Pate,
+Immanant inequalities and partition node diagrams,
+\emph{J. London Math. Soc.} (2) \textbf{46} (1992), 65--80.
+
+\bibitem{Pate1998}
+T.~H.~Pate,
+Row appending maps, $\Psi$-functions, and immanant inequalities for Hermitian positive semi-definite matrices,
+\emph{Proc. London Math. Soc.} (3) \textbf{76} (1998), 307--358.
+
+\bibitem{Pate1999}
+T.~H.~Pate,
+Tensor inequalities, $\xi$-functions and inequalities involving immanants,
+\emph{Linear Algebra Appl.} \textbf{295} (1999), nos.~1--3, 31--59.
+
+\bibitem{PengWu2026Lieb2}
+Q.~Peng and P.~Wu,
+\emph{Lieb's Permanental Dominance Conjecture for All Alternating Characters, Column-Heavy Immanants, and Analytic Cut-Loss Estimates},
+December~11, 2026, \href{https://doi.org/10.5281/zenodo.25064111}{doi:10.5281/zenodo.25064111}.
+
+\bibitem{Schur1918}
+I.~Schur,
+\"Uber endliche Gruppen und Hermitesche Formen,
+\emph{Math. Z.} \textbf{1} (1918), 184--207.
+
+\bibitem{Wanless2022}
+I.~M.~Wanless,
+Lieb's permanental dominance conjecture,
+in \emph{The Physics and Mathematics of Elliott Lieb}, vol.~2, EMS Press, Berlin, 2022, 501--516.
+
+\bibitem{Zhang2016}
+F.~Zhang,
+An update on a few permanent conjectures,
+\emph{Spec. Matrices} \textbf{4} (2016), 305--316.
+
+\end{thebibliography}
+}
+
+\end{document}

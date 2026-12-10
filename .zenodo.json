@@ -1,0 +1,36 @@
+{
+  "title": "Permanental Dominance for Ordinary Immanants Beyond Order 16,810,000, Linear-Rank Regimes, and All-Order Split Hooks",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-11",
+  "version": "1.0.0",
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "description": "We establish five quantitative and structural advances on Lieb's permanental dominance conjecture for complex Hermitian positive semidefinite matrices: (1) unconditional ordinary symmetric-group and non-split alternating-group permanental dominance for all orders n >= 16,810,000 (reducing the asymptotic threshold from 10^132 by more than 5.9 x 10^124x); (2) exact identification of the one-row PPT width barrier at C_* = 4.0752057... (first failing q = 4r at (246, 984)) and a product-state symmetric-marginal proof breaking past it to the uniform all-order width constant C = 4 (q >= 4r) and hereditary boundary closures including q >= ceil(5b/4); (3) all-order n >= 212 derangement bounds with C_der = 4 at c_eff = 1/16 and order-212 local closures (uniform |r_lambda| <= 1/80 on the 74 surviving cores, Frobenius ball 101/100, operator ball 1/4, rank <= 34, spectral tail <= 3/4, and single-swap obstructions); (4) all-order linear-rank dominance up to max(20, floor(sqrt(n)), floor(n/30)), rank-boundary rectangles, spectral tails r <= n/140, and linear rank up to 0.58n via an ellipsoidal sphere-Jensen / Ornstein-Uhlenbeck block Gaussian moment cap with zero quadratic Frobenius slope; and (5) zero-N_0 all-order permanental dominance for both split A_{2k+1}-constituents of every self-conjugate hook (k+1, 1^k), with the sharp n = 3 constant attained on a complex rank-2 circulant.",
+  "keywords": [
+    "Lieb's permanental dominance conjecture",
+    "immanants",
+    "symmetric group",
+    "alternating group",
+    "positive semidefinite matrices",
+    "Ornstein-Uhlenbeck semigroup",
+    "Bargmann-Fock space"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/lieb-ordinary-immanants-seventeen-million-and-linear-rank/releases/tag/v1.0.0",
+      "relation": "issupplementto",
+      "scheme": "url"
+    }
+  ]
+}
